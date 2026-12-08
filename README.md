@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | 🌐 **Website (GitHub Pages)** | https://turanraftamim.github.io/WorkBridge-CSE309-Project/ |
-| 🖥️ **Full app with live server** | Deploy in one click to Render: see [Deploy the server](#-deploy-the-server-backend--database) |
+| 🖥️ **Live server (Render + Neon PostgreSQL)** | https://workbridge-52dg.onrender.com · health check: [/api/health](https://workbridge-52dg.onrender.com/api/health) |
 | 👤 **Demo account** | `demo@workbridge.com` / `demo1234` |
 | 🛡️ **Admin account** | `admin@workbridge.com` / `admin1234` (change this password after deploying!) |
 
