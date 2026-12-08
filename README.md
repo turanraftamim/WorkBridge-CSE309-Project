@@ -26,6 +26,16 @@ Browser (HTML/CSS/JS)  ──HTTPS/JSON──►  Express REST API (Node.js)  �
   - **Live mode:** when the server is running, the site uses the API and a real shared database. Everyone sees the same jobs and messages.
   - **Demo mode:** with no server (e.g. plain GitHub Pages), the site still works fully and saves data in the visitor's browser. The footer shows which mode is active.
 
+## ☁️ Where it runs
+
+| Part | Hosted on | Notes |
+|---|---|---|
+| Website (static pages) | **GitHub Pages** | Redeploys automatically on every push to `main` (`.github/workflows/pages.yml`) |
+| Server (API + website copy) | **Render** web service, free plan, Singapore | Node.js 22 (pinned in `.node-version`), settings in `render.yaml` |
+| Database | **Neon** PostgreSQL, free plan, Singapore | Doesn't expire; tables are created by the server on first start |
+
+The GitHub Pages site finds the server through `assets/js/config.js`. Secrets (`DATABASE_URL`, `JWT_SECRET`) are kept only in Render's **Environment** settings, never in this repository.
+
 ## ✨ Features
 
 **For workers and employers**
@@ -82,13 +92,15 @@ Browser (HTML/CSS/JS)  ──HTTPS/JSON──►  Express REST API (Node.js)  �
 │   ├── routes/api.js           # public + member API
 │   ├── routes/admin.js         # admin API
 │   └── test/api.test.js        # API tests
-├── render.yaml                 # one-click Render deployment
+├── render.yaml                 # Render deployment settings
+├── .node-version               # pins Node.js 22 for Render
+├── .env.example                # sample local settings
 └── .github/workflows/          # GitHub Pages deploy + automated tests
 ```
 
 ## 💻 Run locally
 
-Requires **Node.js 18+**.
+Requires **Node.js 18–22** (22 recommended).
 
 ```bash
 npm install
@@ -102,7 +114,7 @@ npm start
 
 ## 🚀 Deploy the server (backend + database)
 
-### One click on Render
+### Deploy your own copy on Render
 1. Sign in to [render.com](https://render.com) with GitHub.
 2. Create a free PostgreSQL database at [neon.tech](https://neon.tech) and copy its connection string (**Connect** → `postgresql://…`).
 3. On Render: **New → Blueprint**, choose this repository, paste the Neon string into `DATABASE_URL` when asked, then **Deploy**.
@@ -115,6 +127,23 @@ npm start
 
 > **Free-plan notes:** the free server sleeps after 15 minutes without visitors, so the first visit after that takes about a minute (the site shows a "waking up" message). The database lives on Neon's free plan, which doesn't expire (Render's own free database is deleted after 30 days, so it isn't used). The server creates the tables automatically on first start.
 
+### Updating the live site
+
+1. Push your changes to `main`.
+2. **GitHub Pages** updates by itself within about a minute (see the **Actions** tab).
+3. **Render:** if the server doesn't redeploy on its own, open the service on [dashboard.render.com](https://dashboard.render.com) → **Manual Deploy → Deploy latest commit**. To make it automatic, install Render's GitHub app for this repository.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Render build fails compiling `better-sqlite3` | Render is using a Node.js version that's too new. `.node-version` pins Node 22; SQLite is optional and isn't needed on the server. |
+| First page load is slow or shows "Waking up the server" | Normal on the free plan: the server sleeps after 15 minutes idle and takes about a minute to start. |
+| Site shows "We can't reach WorkBridge right now" | Check `https://<your-service>.onrender.com/api/health`. If it fails, look at the **Logs** tab on Render (often a wrong `DATABASE_URL`). |
+| Browser console shows a CORS error | Add the site's address to `CORS_ORIGINS` on Render (comma-separated), then redeploy. |
+| Footer says "Demo mode" on GitHub Pages | `apiBase` in `assets/js/config.js` is empty or wrong. |
+| Database password was exposed | Neon → **Roles → Reset password**, then update `DATABASE_URL` on Render. |
+
 ### Environment variables
 
 | Name | Purpose |
@@ -124,6 +153,12 @@ npm start
 | `CORS_ORIGINS` | Comma-separated sites allowed to call the API (e.g. your GitHub Pages URL) |
 | `SEED` | `false` to start with an empty database instead of sample data |
 | `PORT` | Port to listen on (default 3000) |
+
+## ✅ Testing
+
+- **API tests** (`server/test/api.test.js`): 12 tests covering sign-up and login, posting, applying, hiring, saving, messaging, admin permissions, suspensions, reports and account deletion. Run with `npm test`.
+- **Automatic checks:** GitHub Actions runs the tests on every push against **both SQLite and PostgreSQL** (`.github/workflows/test.yml`).
+- **Browser tests** (done during development with Playwright): 19 real user flows in both live and demo mode, including a live chat between two users, plus phone-size layout checks.
 
 ## 🔌 API overview
 
