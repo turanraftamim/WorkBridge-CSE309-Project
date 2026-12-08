@@ -756,3 +756,29 @@ a.title:hover { color: var(--brand-600); }
 @media (max-width: 640px) { .hide-sm { display: none; } }
 /* Let grid children shrink so horizontal tab bars scroll instead of widening the page */
 .account-layout > *, .search-layout > *, .detail-layout > *, .legal-layout > * { min-width: 0; }
+
+/* ---------- Admin tables ---------- */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.table th { text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-subtle); font-weight: 700; padding: .8rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.table th:first-child { border-top-left-radius: var(--radius-lg); }
+.table th:last-child { border-top-right-radius: var(--radius-lg); }
+.table td { padding: .8rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 50%, transparent); }
+.table a { color: var(--text); text-decoration: none; }
+.table a:hover { color: var(--brand-600); text-decoration: underline; }
+.row-menu .menu-panel { width: 230px; }
+.admin-tabs { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.admin-tabs [role="tab"] { white-space: nowrap; display: inline-flex; gap: .4rem; align-items: center; }
+button.stat-card { border: 1px solid var(--border); width: 100%; }
+button.stat-card[data-goto]:hover { border-color: var(--brand-200); box-shadow: var(--shadow); }
+@media (max-width: 760px) {
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table-wrap { background: none; border: 0; }
+  .table tr { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .4rem 0; margin-bottom: .75rem; }
+  .table td { border: 0; padding: .35rem 1rem; }
+}
+.grid > .card + .card { margin-top: 0; }
+button.stat-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; color: var(--text); }

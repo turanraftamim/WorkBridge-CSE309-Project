@@ -1,6 +1,6 @@
 /* Home page */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$, esc } = WB;
 
   // Locations in hero search

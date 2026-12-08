@@ -1,6 +1,6 @@
 /* Profile editor with completeness meter, skill suggestions and unsaved-change protection. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, esc } = WB;
   const form = $("#profile-form");
   let me = WB.auth.user();
@@ -52,7 +52,7 @@
 
   const rules = {
     name: (v) => (v.length < 3 ? "Enter your full name." : ""),
-    email: (v) => (!WB.isEmail(v) ? "Enter a valid email address." : WB.db.data.users.some((u) => u.id !== me.id && u.email.toLowerCase() === v.toLowerCase()) ? "Another account already uses this email." : ""),
+    email: (v) => (!WB.isEmail(v) ? "Enter a valid email address." : WB.db.data.users.some((u) => u.id !== me.id && (u.email || "").toLowerCase() === v.toLowerCase()) ? "Another account already uses this email." : ""),
     phone: (v) => (v && !WB.isPhone(v) ? "Enter a Bangladeshi mobile number, e.g. 01712-345678." : ""),
     portfolio: (v) => (v && !/^https?:\/\/\S+\.\S+/.test(v) ? "Links must start with https://" : ""),
   };
@@ -72,10 +72,14 @@
     document.querySelectorAll(".field.invalid").forEach((f) => f.classList.remove("invalid"));
     WB.toast("Changes undone.", "info");
   });
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
     if (!WB.validate(form, rules)) return;
-    me = WB.auth.updateUser(current());
+    const btn = form.querySelector("[type=submit]"); btn.classList.add("is-loading");
+    const r = await WB.auth.updateUser(current());
+    btn.classList.remove("is-loading");
+    if (!r.ok) { WB.formError(form, r); return; }
+    me = r.user;
     dirty = false; $("#dirty-note").textContent = "Saved ✓";
     summary(); WB.refreshChrome();
     WB.toast("Profile saved.");

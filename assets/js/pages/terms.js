@@ -1,6 +1,6 @@
 /* Highlight the current section in the table of contents while scrolling. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const links = WB.$$(".toc a");
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {

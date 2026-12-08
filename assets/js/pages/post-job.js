@@ -1,6 +1,6 @@
 /* Post / edit a job or service, with live preview, quality tips and draft autosave. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$, esc } = WB;
   const me = WB.auth.user();
   const form = $("#post-form");
@@ -114,24 +114,25 @@
     WB.toast("Draft discarded.", "info");
   };
 
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
     if (!WB.validate(form, rules)) { WB.toast("Please fix the highlighted fields.", "error"); return; }
     const d = collect();
     if (!d.budgetMax) d.budgetMax = d.budgetMin;
     const btn = $("#submit-btn"); btn.classList.add("is-loading");
-    setTimeout(() => {
+    try {
       let job;
-      if (editing) { job = WB.jobs.update(editing.id, d); WB.flash("Your changes were saved."); }
+      if (editing) { job = await WB.jobs.update(editing.id, d); WB.flash("Your changes were saved."); }
       else {
-        job = WB.jobs.create(Object.assign({ ownerId: me.id }, d));
-        WB.notify(me.id, { type: "job", text: `Your post “${job.title}” is now live.`, link: "job-details.html?id=" + job.id });
-        WB.db.save();
+        job = await WB.jobs.create(d);
         localStorage.removeItem(DRAFT_KEY);
         WB.flash("Your post is live! Share the link to get applicants faster.");
       }
       location.href = "job-details.html?id=" + job.id;
-    }, 500);
+    } catch (err) {
+      btn.classList.remove("is-loading");
+      WB.formError(form, err);
+    }
   };
 
   setBudgetType(budgetType); update();

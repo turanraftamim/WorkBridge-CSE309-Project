@@ -1,6 +1,6 @@
 /* Dashboard overview — every number here is computed from the user's real data. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, esc } = WB;
   const me = WB.auth.user();
   const first = me.name.split(" ")[0];

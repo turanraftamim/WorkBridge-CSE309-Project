@@ -1,6 +1,6 @@
 /* Saved jobs list; un-saving removes the card with an undo option. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $ } = WB;
   const me = WB.auth.user();
 
@@ -17,10 +17,11 @@
         <a class="btn btn-primary" href="search.html">Browse jobs</a></div>`;
   }
   document.addEventListener("wb:saved-changed", render);
-  $("#clear-closed").onclick = () => {
-    const ids = WB.db.data.saved[me.id] || [];
-    WB.db.data.saved[me.id] = ids.filter((id) => WB.jobs.get(id)?.status === "active");
-    WB.db.save(); render(); WB.toast("Closed posts removed.", "info");
+  $("#clear-closed").onclick = async () => {
+    const closed = (WB.db.data.saved[me.id] || []).filter((id) => WB.jobs.get(id)?.status !== "active");
+    try { for (const id of closed) await WB.jobs.toggleSave(id); WB.toast("Closed posts removed.", "info"); }
+    catch (err) { WB.toast(err.message, "error"); }
+    render();
   };
   render();
 })();

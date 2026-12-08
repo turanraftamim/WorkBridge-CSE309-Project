@@ -1,6 +1,6 @@
 /* Help & contact: live FAQ search and a validated contact form. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$ } = WB;
   const form = $("#contact-form");
 
@@ -28,20 +28,20 @@
     message: (v) => (v.length < 20 ? `Please give a little more detail (at least 20 characters, ${v.length} so far).` : ""),
   };
   WB.liveValidate(form, rules);
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
     if (!WB.validate(form, rules)) return;
     const btn = form.querySelector("[type=submit]"); btn.classList.add("is-loading");
-    setTimeout(() => {
-      WB.db.data.contacts.push({ name: form.name.value, email: form.email.value, subject: form.subject.value, message: form.message.value, at: new Date().toISOString() });
-      WB.db.save();
-      const ref = "WB-" + Math.floor(100000 + Math.random() * 900000);
-      $("#contact-card").innerHTML = `<div class="text-center" style="padding:1.5rem 0">
-        <div class="empty" style="border:0;padding:0;background:none"><div class="ico" style="background:var(--accent-50);color:var(--accent-500)"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
-        <h2 style="font-size:1.3rem" tabindex="-1" id="sent-title">Message sent — thank you!</h2>
-        <p>Your reference number is <strong>${ref}</strong>. We'll reply to <strong>${WB.esc(form.email.value)}</strong> within 24 hours.</p>
-        <a class="btn" href="index.html">Back to home</a></div></div>`;
-      $("#sent-title").focus();
-    }, 600);
+    let ref;
+    try {
+      ref = await WB.contact.send({ name: form.name.value.trim(), email: form.email.value.trim(), subject: form.subject.value, message: form.message.value.trim() });
+    } catch (err) { btn.classList.remove("is-loading"); WB.formError(form, err); return; }
+    const email = form.email.value;
+    $("#contact-card").innerHTML = `<div class="text-center" style="padding:1.5rem 0">
+      <div class="empty" style="border:0;padding:0;background:none"><div class="ico" style="background:var(--accent-50);color:var(--accent-500)"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+      <h2 style="font-size:1.3rem" tabindex="-1" id="sent-title">Message sent — thank you!</h2>
+      <p>Your reference number is <strong>${WB.esc(ref)}</strong>. We'll reply to <strong>${WB.esc(email)}</strong> within 24 hours.</p>
+      <a class="btn" href="index.html">Back to home</a></div></div>`;
+    $("#sent-title").focus();
   };
 })();

@@ -1,6 +1,6 @@
 /* Search page: filters synced to the URL so results can be shared and bookmarked. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$, esc } = WB;
   const PER_PAGE = 6;
 

@@ -1,6 +1,6 @@
 /* Login and registration */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$ } = WB;
   const next = WB.safeNext(WB.params().get("next"));
 
@@ -36,17 +36,15 @@
       e.preventDefault();
       WB.toast("Password reset needs a server. For the demo, use the demo account or create a new one.", "info");
     };
-    login.onsubmit = (e) => {
+    login.onsubmit = async (e) => {
       e.preventDefault();
       if (!WB.validate(login, rules)) return;
       const btn = login.querySelector("[type=submit]"); btn.classList.add("is-loading");
-      setTimeout(() => {
-        const r = WB.auth.login(login.email.value, login.password.value);
-        btn.classList.remove("is-loading");
-        if (!r.ok) { WB.setError(login.elements[r.field], r.error); login.elements[r.field].focus(); return; }
-        WB.flash(`Welcome back, ${r.user.name.split(" ")[0]}!`);
-        location.href = next;
-      }, 400);
+      const r = await WB.auth.login(login.email.value, login.password.value);
+      btn.classList.remove("is-loading");
+      if (!r.ok) { WB.formError(login, r); return; }
+      WB.flash(`Welcome back, ${r.user.name.split(" ")[0]}!`);
+      location.href = WB.params().get("next") ? next : (r.user.isAdmin ? "admin.html" : "dashboard.html");
     };
   }
 
@@ -81,20 +79,20 @@
     WB.liveValidate(reg, rules);
     reg.terms.addEventListener("change", () => WB.setError(reg.terms, rules.terms()));
 
-    reg.onsubmit = (e) => {
+    reg.onsubmit = async (e) => {
       e.preventDefault();
       if (!WB.validate(reg, rules)) return;
       const btn = reg.querySelector("[type=submit]"); btn.classList.add("is-loading");
-      setTimeout(() => {
-        const r = WB.auth.register({
+      {
+        const r = await WB.auth.register({
           name: reg.name.value, email: reg.email.value, phone: reg.phone.value.trim(), password: reg.password.value,
           role: reg.querySelector("input[name=role]:checked").value, location: reg.location.value,
         });
         btn.classList.remove("is-loading");
-        if (!r.ok) { WB.setError(reg.elements[r.field], r.error); reg.elements[r.field].focus(); return; }
+        if (!r.ok) { WB.formError(reg, r); return; }
         WB.flash(`Welcome to WorkBridge, ${r.user.name.split(" ")[0]}! Let's set up your profile.`);
         location.href = WB.params().get("next") ? next : (r.user.role === "employer" ? "post-job.html" : "profile.html");
-      }, 500);
+      }
     };
   }
 })();

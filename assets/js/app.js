@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  const STORE_KEY = "wb_data_v2";
+  const STORE_KEY = "wb_data_v3";
   const SESSION_KEY = "wb_session";
   const THEME_KEY = "wb_theme";
   const DAY = 864e5;
@@ -89,121 +89,113 @@
   const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Freelance", "Temporary"];
   const catById = (id) => CATEGORIES.find((c) => c.id === id) || { id: "other", name: "Other", icon: "fa-briefcase", bg: "#f1f4f9", fg: "#566179" };
 
-  /* ---------- Seed data ---------- */
-  function seed() {
-    const users = [
-      { id: "u_demo", name: "Turan Smith", email: "demo@workbridge.com", password: hash("demo1234"), role: "worker", phone: "01711-000000", location: "Dhaka", headline: "Licensed electrician & AC technician", bio: "Electrician with 5+ years of experience in residential and commercial wiring. Certified, safety-first and on time.", skills: ["Electrical Wiring", "AC Repair", "Maintenance", "Safety Compliance"], experience: "mid", portfolio: "", verified: true, createdAt: ago(120), prefs: { email: true, sms: false, jobAlerts: true, messages: true, profileVisible: true, showContact: false } },
-      { id: "u_bsc", name: "Building Solutions Co.", email: "hr@buildingsolutions.bd", password: hash("x" + Math.random()), role: "employer", location: "Dhaka", headline: "Commercial building maintenance since 2014", bio: "Quality construction and maintenance services across Dhaka for over 10 years.", skills: [], verified: true, rating: 4.6, reviews: 28, createdAt: ago(900) },
-      { id: "u_cd", name: "City Developers Ltd.", email: "jobs@citydev.bd", password: hash("x" + Math.random()), role: "employer", location: "Chattogram", headline: "Residential projects in Chattogram", bio: "We build and renovate apartment complexes in Chattogram and Cox's Bazar.", skills: [], verified: true, rating: 4.4, reviews: 41, createdAt: ago(700) },
-      { id: "u_tn", name: "TechNest BD", email: "talent@technest.bd", password: hash("x" + Math.random()), role: "employer", location: "Dhaka", headline: "Software studio for local SMEs", bio: "We help small businesses go online with websites, apps and digital tools.", skills: [], verified: true, rating: 4.8, reviews: 17, createdAt: ago(400) },
-      { id: "u_hs", name: "HomeServe Sylhet", email: "hello@homeserve.bd", password: hash("x" + Math.random()), role: "employer", location: "Sylhet", headline: "Home services marketplace partner", bio: "Cleaning, plumbing and repair services for homes in Sylhet.", skills: [], verified: false, rating: 4.1, reviews: 9, createdAt: ago(300) },
-      { id: "u_sa", name: "Salma Akter", email: "salma@example.com", password: hash("x" + Math.random()), role: "worker", location: "Chattogram", headline: "Graphic designer · brand & social media", bio: "Freelance designer helping local brands look professional.", skills: ["Branding", "Illustrator", "Social Media"], verified: true, rating: 4.9, reviews: 33, createdAt: ago(500) },
-      { id: "u_rk", name: "Rafiq Karim", email: "rafiq@example.com", password: hash("x" + Math.random()), role: "worker", location: "Dhaka", headline: "Plumber · 8 years experience", bio: "Pipe fitting, bathroom installs, leak repair.", skills: ["Plumbing", "Pipe Fitting"], verified: true, rating: 4.7, reviews: 52, createdAt: ago(800) },
-      { id: "u_nh", name: "Nusrat Hasan", email: "nusrat@example.com", password: hash("x" + Math.random()), role: "worker", location: "Dhaka", headline: "Math & physics tutor (BUET)", bio: "Tutoring SSC/HSC students for 4 years.", skills: ["Math", "Physics", "Tutoring"], verified: true, rating: 5, reviews: 21, createdAt: ago(350) },
-      { id: "u_mk", name: "Mahmud Khan", email: "mahmud@example.com", password: hash("x" + Math.random()), role: "worker", location: "Dhaka", headline: "Electrician · industrial & residential", bio: "Certified electrician.", skills: ["Electrical Wiring", "Troubleshooting"], verified: false, rating: 4.3, reviews: 12, createdAt: ago(200) },
-    ];
+  /* ---------- Mode: real server (API) or browser-only demo ---------- */
+  const CONFIG = window.WB_CONFIG || {};
+  const API = (CONFIG.apiBase || "").replace(/\/$/, "");
+  const MODE = API ? "api" : "local";
+  const TOKEN_KEY = "wb_token";
+  const getToken = () => { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } };
+  const setToken = (t) => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
 
-    const J = (o) => Object.assign({ kind: "job", status: "active", views: 50 + Math.floor(Math.random() * 400), urgent: false, remote: false, budgetType: "fixed", skills: [] }, o);
-    const jobs = [
-      J({ id: "j1", title: "Electrician for office rewiring", category: "electrical", jobType: "Contract", location: "Dhaka", area: "Motijheel", budgetMin: 15000, budgetMax: 20000, ownerId: "u_bsc", createdAt: ago(2), urgent: true, duration: "2 weeks", experience: "Mid level", skills: ["Electrical Wiring", "Maintenance", "Troubleshooting", "Safety Procedures"], description: "We need an experienced electrician to fix wiring issues across three floors of our Motijheel office building.\n\nYou will trace faults, replace damaged wiring, and upgrade the distribution boards to current safety standards. Work starts immediately and is expected to last about two weeks.\n\nRequirements:\n• 3+ years of commercial electrical work\n• Knowledge of BNBC electrical codes\n• Own basic tools; we provide materials" }),
-      J({ id: "j2", title: "Plumber for 12-unit apartment block", category: "plumbing", jobType: "Contract", location: "Chattogram", area: "Khulshi", budgetMin: 25000, budgetMax: 35000, ownerId: "u_cd", createdAt: ago(1), duration: "3 weeks", experience: "Senior", skills: ["Plumbing", "Pipe Fitting", "Bathroom Installation"], description: "Install water lines and bathroom fittings for a new 12-unit residential building in Khulshi. You'll work alongside our site engineer.\n\nBring your own crew of 1–2 helpers if possible." }),
-      J({ id: "j3", title: "Frontend developer (React) for SME portal", category: "it", jobType: "Freelance", location: "Remote", remote: true, budgetMin: 60000, budgetMax: 90000, ownerId: "u_tn", createdAt: ago(0, 5), duration: "2 months", experience: "Mid level", skills: ["React", "JavaScript", "CSS", "REST APIs"], description: "Build the customer-facing portal for a retail SME client. Designs are ready in Figma; the API is in progress.\n\nYou'll ship responsive pages, form flows and a simple dashboard. Weekly check-ins over Google Meet." }),
-      J({ id: "j4", title: "Home deep cleaning (3-bedroom flat)", category: "cleaning", jobType: "Temporary", location: "Sylhet", area: "Zindabazar", budgetMin: 3500, budgetMax: 3500, ownerId: "u_hs", createdAt: ago(0, 9), urgent: true, duration: "1 day", experience: "Entry level", skills: ["Deep Cleaning", "Kitchen Cleaning"], description: "One-day deep cleaning of a 3-bedroom flat before new tenants move in. Cleaning supplies provided." }),
-      J({ id: "j5", title: "Logo and social media kit for bakery", category: "design", jobType: "Freelance", location: "Remote", remote: true, budgetMin: 8000, budgetMax: 12000, ownerId: "u_tn", createdAt: ago(3), duration: "10 days", experience: "Any", skills: ["Branding", "Illustrator", "Social Media"], description: "A new home bakery in Dhanmondi needs a logo, colour palette and 10 Facebook/Instagram post templates." }),
-      J({ id: "j6", title: "HSC physics tutor (3 days/week)", category: "teaching", jobType: "Part-time", location: "Dhaka", area: "Uttara", budgetMin: 8000, budgetMax: 10000, budgetType: "monthly", ownerId: "u_bsc", createdAt: ago(4), duration: "Ongoing", experience: "Any", skills: ["Physics", "Tutoring"], description: "Looking for a patient tutor for an HSC 2nd-year student in Uttara Sector 7. Evenings, 3 days a week." }),
-      J({ id: "j7", title: "Delivery rider with own motorbike", category: "delivery", jobType: "Full-time", location: "Dhaka", area: "Gulshan", budgetMin: 18000, budgetMax: 22000, budgetType: "monthly", ownerId: "u_hs", createdAt: ago(5), duration: "Ongoing", experience: "Entry level", skills: ["Motorbike", "Navigation"], description: "Deliver groceries in Gulshan, Banani and Baridhara. Fuel allowance included. Must have a valid license." }),
-      J({ id: "j8", title: "Mason for boundary wall construction", category: "construction", jobType: "Contract", location: "Rajshahi", budgetMin: 900, budgetMax: 1200, budgetType: "hourly", ownerId: "u_cd", createdAt: ago(6), duration: "1 week", experience: "Mid level", skills: ["Masonry", "Bricklaying"], description: "Build a 60-ft brick boundary wall around a family property in Rajshahi. Materials on site." }),
-      J({ id: "j9", title: "AC servicing for 8 split units", category: "electrical", jobType: "Temporary", location: "Dhaka", area: "Banani", budgetMin: 6400, budgetMax: 8000, ownerId: "u_bsc", createdAt: ago(1, 3), urgent: true, duration: "2 days", experience: "Mid level", skills: ["AC Repair", "Maintenance"], description: "Annual servicing (cleaning, gas check) for 8 split AC units in a Banani office." }),
-      J({ id: "j10", title: "WordPress site for travel agency", category: "it", jobType: "Freelance", location: "Remote", remote: true, budgetMin: 25000, budgetMax: 40000, ownerId: "u_tn", createdAt: ago(8), duration: "1 month", experience: "Mid level", skills: ["WordPress", "PHP", "SEO"], description: "Build a 6-page WordPress site with a tour package listing and inquiry form." }),
-      J({ id: "j11", title: "Bathroom leak repair", category: "plumbing", jobType: "Temporary", location: "Khulna", budgetMin: 2500, budgetMax: 4000, ownerId: "u_hs", createdAt: ago(2, 6), duration: "1 day", experience: "Any", skills: ["Plumbing", "Leak Repair"], description: "Persistent leak under the bathroom sink and a running toilet. Need someone this week." }),
-      J({ id: "j12", title: "Office cleaner (morning shift)", category: "cleaning", jobType: "Part-time", location: "Chattogram", area: "Agrabad", budgetMin: 9000, budgetMax: 9000, budgetType: "monthly", ownerId: "u_cd", createdAt: ago(9), duration: "Ongoing", experience: "Entry level", skills: ["Office Cleaning"], description: "Clean a 2,000 sq ft office in Agrabad, 7–10 am, Saturday to Thursday." }),
-      J({ id: "j13", title: "Video editor for YouTube channel", category: "design", jobType: "Freelance", location: "Remote", remote: true, budgetMin: 1500, budgetMax: 2500, ownerId: "u_tn", createdAt: ago(11), duration: "Ongoing", experience: "Any", skills: ["Premiere Pro", "Video Editing"], description: "Edit 2 cooking videos per week (10–15 min each). Paid per video." }),
-      J({ id: "j14", title: "Painter for 2-storey house exterior", category: "construction", jobType: "Contract", location: "Mymensingh", budgetMin: 30000, budgetMax: 40000, ownerId: "u_cd", createdAt: ago(12), duration: "10 days", experience: "Mid level", skills: ["Painting", "Surface Prep"], description: "Exterior weather-coat painting for a 2-storey house. Paint supplied by owner." }),
-      // Services offered by workers
-      J({ id: "s1", kind: "service", title: "Professional plumbing & leak repair", category: "plumbing", jobType: "Freelance", location: "Dhaka", budgetMin: 800, budgetType: "hourly", ownerId: "u_rk", createdAt: ago(3), duration: "On demand", experience: "Senior", skills: ["Plumbing", "Pipe Fitting", "Leak Repair"], description: "Eight years fixing leaks, fitting bathrooms and installing water pumps across Dhaka. Same-day visits when available." }),
-      J({ id: "s2", kind: "service", title: "Brand identity & social media design", category: "design", jobType: "Freelance", location: "Remote", remote: true, budgetMin: 5000, budgetMax: 15000, ownerId: "u_sa", createdAt: ago(5), duration: "Per project", experience: "Senior", skills: ["Branding", "Illustrator", "Social Media"], description: "Logos, brand kits and post templates for small businesses. 33 five-star reviews." }),
-      J({ id: "s3", kind: "service", title: "Math & physics tutoring (SSC/HSC)", category: "teaching", jobType: "Part-time", location: "Dhaka", budgetMin: 6000, budgetType: "monthly", ownerId: "u_nh", createdAt: ago(7), duration: "Ongoing", experience: "Mid level", skills: ["Math", "Physics", "Tutoring"], description: "BUET student tutoring SSC/HSC math and physics, online or in Mirpur/Dhanmondi." }),
-      // Demo user's own posts
-      J({ id: "j15", title: "Helper for electrical installation work", category: "electrical", jobType: "Temporary", location: "Dhaka", area: "Mirpur", budgetMin: 1200, budgetType: "fixed", ownerId: "u_demo", createdAt: ago(4), duration: "3 days", experience: "Entry level", skills: ["Electrical Wiring"], description: "I need a helper for a 3-day flat rewiring job in Mirpur 10. Daily rate, lunch provided." }),
-      J({ id: "s4", kind: "service", title: "Electrical wiring & AC repair", category: "electrical", jobType: "Freelance", location: "Dhaka", budgetMin: 700, budgetType: "hourly", ownerId: "u_demo", createdAt: ago(20), duration: "On demand", experience: "Mid level", skills: ["Electrical Wiring", "AC Repair"], description: "House wiring, fan/light installation, AC servicing. Licensed and insured." }),
-    ];
-
-    const applications = [
-      { id: "a1", jobId: "j1", userId: "u_demo", cover: "I have rewired two commercial buildings in Motijheel and can start tomorrow.", rate: 18000, status: "interview", createdAt: ago(1, 2) },
-      { id: "a2", jobId: "j9", userId: "u_demo", cover: "AC servicing is my speciality — I can finish all 8 units in one day.", rate: 7000, status: "pending", createdAt: ago(0, 20) },
-      { id: "a3", jobId: "j14", userId: "u_demo", cover: "I have painting experience as well.", rate: 32000, status: "rejected", createdAt: ago(10) },
-      { id: "a4", jobId: "j8", userId: "u_demo", cover: "Available for the full week.", rate: 1000, status: "accepted", createdAt: ago(5) },
-      { id: "a5", jobId: "j15", userId: "u_mk", cover: "I can help for all 3 days and have my own tools.", rate: 1200, status: "pending", createdAt: ago(2) },
-      { id: "a6", jobId: "j15", userId: "u_rk", cover: "I usually do plumbing but have helped on wiring jobs.", rate: 1100, status: "pending", createdAt: ago(1) },
-    ];
-
-    const conversations = [
-      { id: "c1", members: ["u_demo", "u_bsc"], jobId: "j1", messages: [
-        { from: "u_bsc", text: "Hi Turan, thanks for applying to the office rewiring job.", at: ago(1, 1) },
-        { from: "u_bsc", text: "Could you come for a short site visit on Sunday at 10 am?", at: ago(1, 1) },
-        { from: "u_demo", text: "Sunday 10 am works. Which floor should I come to?", at: ago(1) },
-        { from: "u_bsc", text: "Reception on the ground floor. Ask for Mr. Karim.", at: ago(0, 22) },
-      ], readBy: { u_demo: ago(0, 21) } },
-      { id: "c2", members: ["u_demo", "u_cd"], jobId: "j8", messages: [
-        { from: "u_cd", text: "Congratulations — you've been selected for the boundary wall job!", at: ago(4) },
-        { from: "u_cd", text: "Can you start on Saturday? We'll share the site location.", at: ago(0, 3) },
-      ], readBy: { u_demo: ago(4) } },
-      { id: "c3", members: ["u_demo", "u_mk"], jobId: "j15", messages: [
-        { from: "u_mk", text: "Assalamu alaikum, I applied for your helper position. Is it still open?", at: ago(2) },
-      ], readBy: {} },
-    ];
-
-    const notifications = [
-      { id: "n1", userId: "u_demo", type: "interview", text: "Building Solutions Co. invited you to interview for “Electrician for office rewiring”.", link: "applications.html", read: false, createdAt: ago(1, 1) },
-      { id: "n2", userId: "u_demo", type: "message", text: "New message from City Developers Ltd.", link: "messages.html?c=c2", read: false, createdAt: ago(0, 3) },
-      { id: "n3", userId: "u_demo", type: "application", text: "Mahmud Khan applied to your post “Helper for electrical installation work”.", link: "my-posts.html", read: false, createdAt: ago(2) },
-      { id: "n4", userId: "u_demo", type: "accepted", text: "You were hired for “Mason for boundary wall construction”.", link: "applications.html", read: true, createdAt: ago(4) },
-      { id: "n5", userId: "u_demo", type: "job", text: "3 new electrical jobs near Dhaka match your skills.", link: "search.html?cat=electrical&loc=Dhaka", read: true, createdAt: ago(6) },
-      { id: "n6", userId: "u_demo", type: "system", text: "Welcome to WorkBridge! Complete your profile to get noticed.", link: "profile.html", read: true, createdAt: ago(30) },
-    ];
-
-    return { version: 2, users, jobs, applications, conversations, notifications, saved: { u_demo: ["j3", "j2"] }, contacts: [] };
+  class ApiError extends Error { constructor(msg, status, field) { super(msg); this.status = status; this.field = field; } }
+  async function api(method, path, body) {
+    let res;
+    try {
+      const headers = { "Content-Type": "application/json" };
+      const t = getToken(); if (t) headers.Authorization = "Bearer " + t;
+      res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    } catch (e) {
+      throw new ApiError("Can't reach the server. Check your internet connection and try again.", 0);
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401 && getToken() && path !== "/auth/login") setToken(null);
+      throw new ApiError(data.error || "Something went wrong. Please try again.", res.status, data.field);
+    }
+    return data;
   }
 
-  /* ---------- Store ---------- */
+  /* ---------- Local (demo) store ---------- */
   let cache = null;
+  function localSeed() {
+    const d = window.WB_SEED();
+    d.users.forEach((u) => { u.password = u.password ? hash(u.password) : "!"; });
+    return d;
+  }
   const db = {
     load() {
       if (cache) return cache;
+      if (MODE === "api") { cache = emptyData(); return cache; }
       try { cache = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { cache = null; }
-      if (!cache || cache.version !== 2) { cache = seed(); db.save(); }
+      if (!cache || cache.version !== 3) { cache = localSeed(); db.save(); }
       return cache;
     },
     save() {
+      if (MODE !== "local") return;
       try { localStorage.setItem(STORE_KEY, JSON.stringify(cache)); } catch (e) { console.warn("Storage unavailable", e); }
     },
-    reset() { cache = seed(); db.save(); },
+    reset() { cache = localSeed(); db.save(); },
     get data() { return db.load(); },
   };
-  // Keep tabs in sync
-  window.addEventListener("storage", (e) => { if (e.key === STORE_KEY) { cache = null; } });
+  function emptyData() { return { me: null, users: [], jobs: [], applications: [], conversations: [], notifications: [], saved: {}, contacts: [], reports: [] }; }
+  window.addEventListener("storage", (e) => { if (e.key === STORE_KEY && MODE === "local") cache = null; });
+
+  // Load everything the current page needs from the server into the cache
+  async function loadRemote() {
+    const d = await api("GET", "/bootstrap");
+    const data = emptyData();
+    data.me = d.me;
+    data.users = d.users.map((u) => (d.me && u.id === d.me.id ? d.me : u));
+    if (d.me && !data.users.some((u) => u.id === d.me.id)) data.users.push(d.me);
+    data.jobs = d.jobs;
+    data.applications = d.applications;
+    data.conversations = d.conversations;
+    data.notifications = d.notifications;
+    if (d.me) data.saved[d.me.id] = d.saved;
+    cache = data;
+    if (!d.me && getToken()) setToken(null);
+  }
+  const upsert = (list, item) => { const i = list.findIndex((x) => x.id === item.id); if (i >= 0) list[i] = Object.assign(list[i], item); else list.unshift(item); return list[i >= 0 ? i : 0]; };
 
   /* ---------- Auth ---------- */
+  const fail = (e) => ({ ok: false, error: e.message, field: e.field, status: e.status });
   const auth = {
-    userId() { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } },
-    user() {
-      const id = auth.userId();
-      return id ? db.data.users.find((u) => u.id === id) || null : null;
+    mode: MODE,
+    userId() {
+      if (MODE === "api") return db.data.me ? db.data.me.id : null;
+      try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; }
     },
-    login(email, password) {
+    user() {
+      if (MODE === "api") return db.data.me;
+      const id = auth.userId();
+      const u = id ? db.data.users.find((x) => x.id === id) : null;
+      return u && u.status !== "suspended" ? u : null;
+    },
+    isAdmin() { const u = auth.user(); return !!(u && u.isAdmin); },
+    async login(email, password) {
+      if (MODE === "api") {
+        try { const r = await api("POST", "/auth/login", { email, password }); setToken(r.token); return { ok: true, user: r.user }; }
+        catch (e) { return fail(e); }
+      }
       const u = db.data.users.find((x) => x.email.toLowerCase() === String(email).trim().toLowerCase());
       if (!u) return { ok: false, field: "email", error: "We couldn't find an account with that email." };
       if (u.password !== hash(password)) return { ok: false, field: "password", error: "That password is incorrect. Try again or use the demo account." };
+      if (u.status === "suspended") return { ok: false, error: "Your account has been suspended. Contact support." };
       localStorage.setItem(SESSION_KEY, u.id);
       return { ok: true, user: u };
     },
-    register(data) {
+    async register(data) {
+      if (MODE === "api") {
+        try { const r = await api("POST", "/auth/register", data); setToken(r.token); return { ok: true, user: r.user }; }
+        catch (e) { return fail(e); }
+      }
       const email = data.email.trim().toLowerCase();
       if (db.data.users.some((u) => u.email.toLowerCase() === email)) return { ok: false, field: "email", error: "An account with this email already exists. Try logging in." };
       const u = {
-        id: uid("u"), name: data.name.trim(), email, password: hash(data.password), role: data.role, phone: data.phone || "",
-        location: data.location || "", headline: "", bio: "", skills: data.skills || [], experience: "", portfolio: "", verified: false,
-        createdAt: new Date().toISOString(), prefs: { email: true, sms: false, jobAlerts: true, messages: true, profileVisible: true, showContact: false },
+        id: uid("u"), name: data.name.trim(), email, password: hash(data.password), role: data.role, isAdmin: false, status: "active",
+        phone: data.phone || "", location: data.location || "", headline: "", bio: "", skills: data.skills || [], experience: "", portfolio: "",
+        verified: false, rating: null, reviews: 0, createdAt: new Date().toISOString(),
+        prefs: { email: true, sms: false, jobAlerts: true, messages: true, profileVisible: true, showContact: false },
       };
       db.data.users.push(u);
       db.data.saved[u.id] = [];
@@ -212,11 +204,10 @@
       localStorage.setItem(SESSION_KEY, u.id);
       return { ok: true, user: u };
     },
-    logout() { localStorage.removeItem(SESSION_KEY); },
-    changePassword(current, next) {
-      const u = auth.user();
-      if (!u || u.password !== hash(current)) return false;
-      u.password = hash(next); db.save(); return true;
+    logout() {
+      setToken(null);
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      if (MODE === "api" && cache) cache.me = null;
     },
     require() {
       if (!auth.user()) {
@@ -226,68 +217,126 @@
       }
       return true;
     },
-    updateUser(patch) {
+    async updateUser(patch) {
+      const u = auth.user(); if (!u) return { ok: false, error: "Please log in again." };
+      if (MODE === "api") {
+        try { const r = await api("PATCH", "/me", patch); Object.assign(u, r.user); return { ok: true, user: u }; }
+        catch (e) { return fail(e); }
+      }
+      if (patch.email && db.data.users.some((x) => x.id !== u.id && x.email.toLowerCase() === patch.email.toLowerCase())) return { ok: false, field: "email", error: "Another account already uses this email." };
+      if (patch.prefs) patch = Object.assign({}, patch, { prefs: Object.assign({}, u.prefs, patch.prefs) });
+      Object.assign(u, patch); db.save();
+      return { ok: true, user: u };
+    },
+    async changePassword(current, next) {
+      if (MODE === "api") {
+        try { await api("POST", "/me/password", { current, next }); return { ok: true }; } catch (e) { return fail(e); }
+      }
       const u = auth.user();
-      if (!u) return;
-      Object.assign(u, patch);
-      db.save();
-      return u;
+      if (!u || u.password !== hash(current)) return { ok: false, field: "current", error: "That's not your current password." };
+      u.password = hash(next); db.save(); return { ok: true };
+    },
+    async deleteAccount() {
+      const me = auth.user();
+      if (MODE === "api") {
+        try { await api("DELETE", "/me"); auth.logout(); return { ok: true }; } catch (e) { return fail(e); }
+      }
+      deleteUserLocal(me.id); auth.logout(); return { ok: true };
     },
   };
+  function deleteUserLocal(id) {
+    const d = db.data;
+    d.jobs.filter((j) => j.ownerId === id).map((j) => j.id).forEach(removeJobLocal);
+    d.users = d.users.filter((u) => u.id !== id);
+    d.applications = d.applications.filter((a) => a.userId !== id);
+    d.conversations = d.conversations.filter((c) => !c.members.includes(id));
+    d.notifications = d.notifications.filter((n) => n.userId !== id);
+    delete d.saved[id];
+    db.save();
+  }
+  function removeJobLocal(id) {
+    const d = db.data;
+    d.jobs = d.jobs.filter((j) => j.id !== id);
+    d.applications = d.applications.filter((a) => a.jobId !== id);
+    d.reports = (d.reports || []).filter((r) => r.jobId !== id);
+    Object.keys(d.saved).forEach((k) => (d.saved[k] = d.saved[k].filter((x) => x !== id)));
+  }
   function safeNext(n) {
     // Only allow relative, same-site page links as redirect targets.
     return n && /^[a-z0-9\-]+\.html(\?[^#]*)?$/i.test(n) ? n : "dashboard.html";
   }
 
-  /* ---------- Domain helpers ---------- */
-  const userById = (id) => db.data.users.find((u) => u.id === id) || { id, name: "Unknown user", verified: false };
+  /* ---------- Domain helpers (reads are synchronous from the cache; writes are async) ---------- */
+  const userById = (id) => db.data.users.find((u) => u.id === id) || { id, name: "Former member", verified: false };
   const jobs = {
     all() { return db.data.jobs; },
     active() { return db.data.jobs.filter((j) => j.status === "active"); },
-    get(id) { return db.data.jobs.find((j) => j.id === id) || null; },
-    byOwner(uid_) { return db.data.jobs.filter((j) => j.ownerId === uid_); },
-    create(data) {
-      const job = Object.assign({ id: uid("j"), status: "active", views: 0, createdAt: new Date().toISOString() }, data);
-      db.data.jobs.unshift(job); db.save(); return job;
+    get(id) { return db.data.jobs.find((j) => j.id === id && j.status !== "removed") || null; },
+    byOwner(uid_) { return db.data.jobs.filter((j) => j.ownerId === uid_ && j.status !== "removed"); },
+    async create(data) {
+      if (MODE === "api") { const r = await api("POST", "/jobs", data); return upsert(db.data.jobs, r.job); }
+      const job = Object.assign({ id: uid("j"), status: "active", views: 0, ownerId: auth.userId(), createdAt: new Date().toISOString() }, data);
+      db.data.jobs.unshift(job);
+      notify(job.ownerId, { type: "job", text: `Your post “${job.title}” is now live.`, link: "job-details.html?id=" + job.id });
+      db.save(); return job;
     },
-    update(id, patch) { const j = jobs.get(id); if (j) { Object.assign(j, patch); db.save(); } return j; },
-    remove(id) {
-      db.data.jobs = db.data.jobs.filter((j) => j.id !== id);
-      db.data.applications = db.data.applications.filter((a) => a.jobId !== id);
-      Object.keys(db.data.saved).forEach((k) => (db.data.saved[k] = db.data.saved[k].filter((x) => x !== id)));
-      db.save();
+    async update(id, patch) {
+      if (MODE === "api") { const r = await api("PATCH", "/jobs/" + id, patch); return upsert(db.data.jobs, r.job); }
+      const j = jobs.get(id); if (j) { Object.assign(j, patch); db.save(); } return j;
+    },
+    setStatus(id, status) { return jobs.update(id, { status }); },
+    async remove(id) {
+      if (MODE === "api") await api("DELETE", "/jobs/" + id);
+      removeJobLocal(id); db.save();
     },
     isSaved(id) { const u = auth.userId(); return !!u && (db.data.saved[u] || []).includes(id); },
-    toggleSave(id) {
+    async toggleSave(id) {
       const u = auth.userId(); if (!u) return null;
       const list = db.data.saved[u] || (db.data.saved[u] = []);
-      const i = list.indexOf(id);
-      if (i >= 0) list.splice(i, 1); else list.unshift(id);
-      db.save();
-      return i < 0;
+      const on = !list.includes(id);
+      if (MODE === "api") await api(on ? "PUT" : "DELETE", "/saved/" + id);
+      if (on) list.unshift(id); else list.splice(list.indexOf(id), 1);
+      db.save(); return on;
     },
     applicants(id) { return db.data.applications.filter((a) => a.jobId === id && a.status !== "withdrawn"); },
-    view(id) { const j = jobs.get(id); if (j) { j.views = (j.views || 0) + 1; db.save(); } },
+    view(id) {
+      const j = jobs.get(id); if (!j) return;
+      j.views = (j.views || 0) + 1;
+      if (MODE === "api") api("POST", `/jobs/${id}/view`).catch(() => {}); else db.save();
+    },
+    async report(id, reason, details) {
+      if (MODE === "api") return api("POST", `/jobs/${id}/report`, { reason, details });
+      (db.data.reports = db.data.reports || []).unshift({ id: uid("r"), jobId: id, reporterId: auth.userId(), reason, details, status: "open", createdAt: new Date().toISOString() });
+      db.save();
+    },
   };
   const apps = {
     mine() { const u = auth.userId(); return db.data.applications.filter((a) => a.userId === u); },
     find(jobId) { const u = auth.userId(); return db.data.applications.find((a) => a.jobId === jobId && a.userId === u && a.status !== "withdrawn"); },
-    create(jobId, cover, rate) {
+    get(id) { return db.data.applications.find((a) => a.id === id); },
+    async create(jobId, cover, rate) {
+      if (MODE === "api") {
+        const r = await api("POST", `/jobs/${jobId}/apply`, { cover, rate: Number(rate) || 0 });
+        await refreshNotifications();
+        return upsert(db.data.applications, r.application);
+      }
       const u = auth.user(); const job = jobs.get(jobId);
-      const a = { id: uid("a"), jobId, userId: u.id, cover, rate: Number(rate) || 0, status: "pending", createdAt: new Date().toISOString() };
-      db.data.applications.unshift(a);
-      notify(job.ownerId, { type: "application", text: `${u.name} applied to “${job.title}”.`, link: "my-posts.html" });
+      const old = db.data.applications.find((a) => a.jobId === jobId && a.userId === u.id);
+      const a = old || { id: uid("a"), jobId, userId: u.id };
+      Object.assign(a, { cover, rate: Number(rate) || 0, status: "pending", createdAt: new Date().toISOString() });
+      if (!old) db.data.applications.unshift(a);
+      notify(job.ownerId, { type: "application", text: `${u.name} applied to “${job.title}”.`, link: "my-posts.html#post-" + job.id });
       notify(u.id, { type: "application", text: `Your application for “${job.title}” was sent.`, link: "applications.html" });
-      db.save();
-      return a;
+      db.save(); return a;
     },
-    setStatus(id, status) {
-      const a = db.data.applications.find((x) => x.id === id); if (!a) return;
+    async setStatus(id, status) {
+      if (MODE === "api") { const r = await api("PATCH", "/applications/" + id, { status }); return upsert(db.data.applications, r.application); }
+      const a = apps.get(id); if (!a) return;
       a.status = status;
       const job = jobs.get(a.jobId);
       const msg = { interview: "invited you to interview for", accepted: "hired you for", rejected: "declined your application for" }[status];
       if (msg && job) notify(a.userId, { type: status, text: `${userById(job.ownerId).name} ${msg} “${job.title}”.`, link: "applications.html" });
-      db.save();
+      db.save(); return a;
     },
   };
   const STATUS = {
@@ -299,12 +348,31 @@
   };
 
   function notify(userId, { type = "system", text, link = "" }) {
-    if (!userId) return;
+    // Local demo only — on the server, notifications are created by the API.
+    if (!userId || MODE === "api") return;
     db.data.notifications.unshift({ id: uid("n"), userId, type, text, link, read: false, createdAt: new Date().toISOString() });
+  }
+  async function refreshNotifications() {
+    if (MODE !== "api" || !auth.user()) return;
+    try { const d = await api("GET", "/bootstrap"); db.data.notifications = d.notifications; } catch (e) {}
   }
   const notifs = {
     mine() { const u = auth.userId(); return db.data.notifications.filter((n) => n.userId === u); },
     unread() { return notifs.mine().filter((n) => !n.read).length; },
+    get(id) { return db.data.notifications.find((n) => n.id === id); },
+    async markRead(id) {
+      const n = notifs.get(id); if (!n || n.read) return;
+      n.read = true; db.save();
+      if (MODE === "api") await api("PATCH", "/notifications/" + id, { read: true }).catch(() => {});
+    },
+    async markAll() {
+      notifs.mine().forEach((n) => (n.read = true)); db.save();
+      if (MODE === "api") await api("POST", "/notifications/read-all");
+    },
+    async remove(id) {
+      db.data.notifications = db.data.notifications.filter((n) => n.id !== id); db.save();
+      if (MODE === "api") await api("DELETE", "/notifications/" + id).catch(() => {});
+    },
   };
   const NOTIF_ICON = {
     interview: ["fa-calendar-check", "var(--info-50)", "var(--info-500)"],
@@ -322,27 +390,61 @@
       return db.data.conversations.filter((c) => c.members.includes(u))
         .sort((a, b) => new Date(last(b).at) - new Date(last(a).at));
     },
+    get(id) { return db.data.conversations.find((c) => c.id === id); },
     other(c) { return userById(c.members.find((m) => m !== auth.userId())); },
     isUnread(c) {
       const u = auth.userId(); const l = last(c);
-      if (!l || l.from === u) return false;
+      if (!l || !l.from || l.from === u) return false;
       const r = c.readBy && c.readBy[u];
       return !r || new Date(r) < new Date(l.at);
     },
     unreadCount() { return chats.mine().filter(chats.isUnread).length; },
-    markRead(c) { c.readBy = c.readBy || {}; c.readBy[auth.userId()] = new Date().toISOString(); db.save(); },
-    start(otherId, jobId) {
+    markRead(c) {
+      if (!chats.isUnread(c)) return;
+      c.readBy = c.readBy || {}; c.readBy[auth.userId()] = new Date().toISOString(); db.save();
+      db.data.notifications.forEach((n) => { if (n.link === "messages.html?c=" + c.id) n.read = true; });
+      if (MODE === "api") api("POST", `/conversations/${c.id}/read`).catch(() => {});
+    },
+    async start(otherId, jobId) {
+      if (MODE === "api") {
+        const r = await api("POST", "/conversations", { userId: otherId, jobId });
+        if (!db.data.users.some((u) => u.id === r.user.id)) db.data.users.push(r.user);
+        return upsert(db.data.conversations, r.conversation);
+      }
       const u = auth.userId();
       let c = db.data.conversations.find((x) => x.members.includes(u) && x.members.includes(otherId));
       if (!c) { c = { id: uid("c"), members: [u, otherId], jobId, messages: [], readBy: {} }; db.data.conversations.unshift(c); db.save(); }
       return c;
     },
-    send(c, text) {
+    async send(c, text) {
+      if (MODE === "api") {
+        const r = await api("POST", `/conversations/${c.id}/messages`, { text });
+        c.messages.push(r.message); c.readBy = c.readBy || {}; c.readBy[auth.userId()] = r.message.at;
+        return r.message;
+      }
       const m = { from: auth.userId(), text, at: new Date().toISOString() };
-      c.messages.push(m); chats.markRead(c); db.save(); return m;
+      c.messages.push(m); c.readBy = c.readBy || {}; c.readBy[auth.userId()] = m.at; db.save(); return m;
+    },
+    // Fetch new messages from the server (used for polling). Returns true if anything changed.
+    async refresh() {
+      if (MODE !== "api" || !auth.user()) return false;
+      const r = await api("GET", "/conversations");
+      r.users.forEach((u) => { if (!db.data.users.some((x) => x.id === u.id)) db.data.users.push(u); });
+      const before = JSON.stringify(db.data.conversations.map((c) => [c.id, c.messages.length]));
+      r.conversations.forEach((c) => upsert(db.data.conversations, c));
+      return before !== JSON.stringify(db.data.conversations.map((c) => [c.id, c.messages.length]));
     },
   };
   function last(c) { return c.messages[c.messages.length - 1] || { at: new Date(0).toISOString(), text: "" }; }
+
+  const contact = {
+    async send(d) {
+      if (MODE === "api") return (await api("POST", "/contact", d)).reference;
+      (db.data.contacts = db.data.contacts || []).unshift(Object.assign({ id: uid("m"), userId: auth.userId(), status: "open", createdAt: new Date().toISOString() }, d));
+      db.save();
+      return "WB-" + Math.floor(100000 + Math.random() * 900000);
+    },
+  };
 
   function profileCompletion(u) {
     const items = [
@@ -528,12 +630,16 @@
       </article>`;
   }
   // Delegate save buttons everywhere
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-save]");
-    if (!b) return;
+    if (!b || b.dataset.busy) return;
     e.preventDefault();
     if (!auth.user()) { toast("Log in to save jobs.", "info", { action: { label: "Log in", onClick: () => (location.href = "login.html?next=" + encodeURIComponent(currentFile() + location.search)) } }); return; }
-    const on = jobs.toggleSave(b.dataset.save);
+    let on;
+    b.dataset.busy = 1;
+    try { on = await jobs.toggleSave(b.dataset.save); }
+    catch (err) { toast(err.message, "error"); return; }
+    finally { delete b.dataset.busy; }
     $$(`[data-save="${b.dataset.save}"]`).forEach((x) => {
       x.setAttribute("aria-pressed", on);
       x.setAttribute("aria-label", on ? "Remove from saved" : "Save job");
@@ -566,6 +672,7 @@
         <nav aria-label="Main"><ul class="nav-links">
           ${links.map(([h, i, t]) => `<li><a href="${h}"${cur(h)}><i class="fa-solid ${i}" aria-hidden="true"></i>${t}</a></li>`).join("")}
           ${u ? `<li><a href="dashboard.html"${cur("dashboard.html")}><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>` : ""}
+          ${u && u.isAdmin ? `<li><a href="admin.html"${cur("admin.html")}><i class="fa-solid fa-user-shield" aria-hidden="true"></i>Admin</a></li>` : ""}
         </ul></nav>
         <div class="nav-actions">
           ${u ? `
@@ -581,6 +688,7 @@
                 <a role="menuitem" href="applications.html"><i class="fa-regular fa-file-lines"></i>Applications</a>
                 <a role="menuitem" href="saved-jobs.html"><i class="fa-regular fa-bookmark"></i>Saved jobs</a>
                 <a role="menuitem" href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a>
+                ${u.isAdmin ? `<a role="menuitem" href="admin.html"><i class="fa-solid fa-user-shield"></i>Admin panel</a>` : ""}
                 <div class="menu-sep"></div>
                 <button role="menuitem" type="button" data-theme-toggle><i class="fa-solid fa-circle-half-stroke"></i><span>Dark mode</span></button>
                 <a role="menuitem" href="logout.html"><i class="fa-solid fa-arrow-right-from-bracket"></i>Log out</a>
@@ -614,7 +722,8 @@
           ${dl("applications.html", "fa-file-lines", "Applications")}
           ${dl("saved-jobs.html", "fa-bookmark", "Saved jobs")}
           ${dl("profile.html", "fa-user", "Profile")}
-          ${dl("settings.html", "fa-gear", "Settings")}` : `<div class="drawer-label">Account</div>
+          ${dl("settings.html", "fa-gear", "Settings")}
+          ${u.isAdmin ? dl("admin.html", "fa-user-shield", "Admin panel") : ""}` : `<div class="drawer-label">Account</div>
           ${dl("login.html", "fa-right-to-bracket", "Log in")}
           ${dl("register.html", "fa-user-plus", "Create account")}`}
         <div class="drawer-label">More</div>
@@ -704,6 +813,7 @@
         </div>
         <div class="footer-bottom">
           <span>&copy; ${new Date().getFullYear()} WorkBridge · CSE309 project</span>
+          <span title="${MODE === "api" ? "Data is stored securely on the WorkBridge server" : "No server connected — data is saved only in this browser"}"><i class="fa-solid ${MODE === "api" ? "fa-server" : "fa-flask"}" aria-hidden="true"></i> ${MODE === "api" ? "Live server" : "Demo mode · data saved in this browser"}</span>
           <span>Made in Bangladesh <i class="fa-solid fa-heart" style="color:#f87171" aria-hidden="true"></i></span>
         </div>
       </div>`;
@@ -739,22 +849,58 @@
   }
 
   /* ---------- Boot ---------- */
-  function boot() {
+  // Shows a friendly loader while the server wakes up (free hosting sleeps when idle).
+  function showLoader() {
+    const main = $("#main") || document.body;
+    const el = document.createElement("div");
+    el.id = "wb-loader"; el.className = "container section text-center"; el.setAttribute("role", "status");
+    el.innerHTML = `<div class="spinner"></div><p class="muted" id="wb-loader-msg">Loading…</p>`;
+    main.style.display = "none";
+    main.parentNode.insertBefore(el, main);
+    const t = setTimeout(() => { const m = $("#wb-loader-msg"); if (m) m.textContent = "Waking up the server — this can take up to a minute the first time…"; }, 3500);
+    return () => { clearTimeout(t); el.remove(); main.style.display = ""; };
+  }
+  async function boot() {
     const body = document.body;
-    if (body.dataset.auth === "required" && !auth.require()) return false;
-    if (body.dataset.auth === "guest" && auth.user()) { location.replace(safeNext(params().get("next"))); return false; }
     if (!$(".skip-link")) {
       const s = document.createElement("a"); s.href = "#main"; s.className = "skip-link"; s.textContent = "Skip to content";
       body.prepend(s);
     }
+    if (MODE === "api") {
+      const done = showLoader();
+      let attempt = 0;
+      for (;;) {
+        try { await loadRemote(); break; }
+        catch (e) {
+          if (e.status === 401) { setToken(null); continue; }
+          if (++attempt < 3) { await new Promise((r) => setTimeout(r, 2500)); continue; }
+          done(); renderHeader(); renderFooter();
+          const main = $("#main");
+          main.innerHTML = `<div class="container container-narrow section"><div class="empty"><div class="ico" style="background:var(--danger-50);color:var(--danger-500)"><i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i></div>
+            <h1 style="font-size:1.4rem">We can't reach WorkBridge right now</h1><p>${esc(e.message)}</p>
+            <button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button></div></div>`;
+          return false;
+        }
+      }
+      done();
+    }
+    if (body.dataset.auth === "required" && !auth.require()) return false;
+    if (body.dataset.auth === "admin" && !auth.require()) return false;
+    if (body.dataset.auth === "guest" && auth.user()) { location.replace(safeNext(params().get("next"))); return false; }
     renderHeader(); renderFooter(); renderAccountNav(); showFlash();
     return true;
+  }
+  // Shows a server/validation error next to the right form field, or as a toast.
+  function formError(form, err) {
+    const input = err.field && form.elements[err.field];
+    if (input && input.closest && input.closest(".field")) { setError(input, err.message || err.error); input.focus(); }
+    else toast(err.message || err.error || "Something went wrong.", "error");
   }
 
   window.WB = {
     $, $$, esc, uid, initials, colorFor, avatar, money, budgetText, timeAgo, clockTime, params, currentFile, safeNext,
     CATEGORIES, CITIES, JOB_TYPES, STATUS, NOTIF_ICON, catById, userById,
-    db, auth, jobs, apps, chats, notifs, notify, profileCompletion,
+    MODE, api, db, auth, jobs, apps, chats, notifs, notify, contact, profileCompletion, formError, hash,
     toast, flash, confirm: confirmDialog, openModal, validate, liveValidate, setError, isEmail, isPhone, tagInput, jobCard,
     setTheme, applyTheme, refreshChrome, boot,
   };

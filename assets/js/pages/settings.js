@@ -1,6 +1,6 @@
 /* Settings: theme, auto-saving preference switches, password change, reset and account deletion. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$ } = WB;
   const me = WB.auth.user();
   me.prefs = me.prefs || {};
@@ -15,9 +15,10 @@
   // Preference switches save instantly
   $$("[data-pref]").forEach((i) => {
     i.checked = !!me.prefs[i.dataset.pref];
-    i.onchange = () => {
-      me.prefs[i.dataset.pref] = i.checked; WB.db.save();
+    i.onchange = async () => {
       const label = i.closest("label").querySelector("strong").textContent;
+      const r = await WB.auth.updateUser({ prefs: { [i.dataset.pref]: i.checked } });
+      if (!r.ok) { i.checked = !i.checked; WB.toast(r.error, "error"); return; }
       WB.toast(`${label}: ${i.checked ? "on" : "off"}`);
     };
   });
@@ -30,17 +31,18 @@
     confirmpw: (v, f) => (v !== f.newpw.value ? "Passwords don't match." : ""),
   };
   WB.liveValidate(form, rules);
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
     if (!WB.validate(form, rules)) return;
-    if (!WB.auth.changePassword(form.current.value, form.newpw.value)) {
-      WB.setError(form.current, "That's not your current password."); form.current.focus(); return;
-    }
+    const r = await WB.auth.changePassword(form.current.value, form.newpw.value);
+    if (!r.ok) { WB.formError(form, r); return; }
     form.reset();
     WB.toast("Password updated.");
   };
 
-  $("#reset-data").onclick = async () => {
+  // "Reset demo data" only exists in browser demo mode
+  if (WB.MODE === "api") $("#reset-row").remove();
+  else $("#reset-data").onclick = async () => {
     const ok = await WB.confirm({ title: "Reset all demo data?", text: "Every account, post, message and application created in this browser will be replaced with the original sample data.", confirmLabel: "Reset data", danger: true });
     if (!ok) return;
     WB.db.reset(); WB.auth.logout();
@@ -51,14 +53,8 @@
   $("#delete-account").onclick = async () => {
     const ok = await WB.confirm({ title: "Delete your account?", text: "Your profile, posts, applications and messages will be permanently deleted. This can't be undone.", confirmLabel: "Delete my account", danger: true });
     if (!ok) return;
-    const d = WB.db.data;
-    d.jobs.filter((j) => j.ownerId === me.id).forEach((j) => WB.jobs.remove(j.id));
-    d.users = d.users.filter((u) => u.id !== me.id);
-    d.applications = d.applications.filter((a) => a.userId !== me.id);
-    d.conversations = d.conversations.filter((c) => !c.members.includes(me.id));
-    d.notifications = d.notifications.filter((n) => n.userId !== me.id);
-    delete d.saved[me.id];
-    WB.db.save(); WB.auth.logout();
+    const r = await WB.auth.deleteAccount();
+    if (!r.ok) { WB.toast(r.error, "error"); return; }
     WB.flash("Your account was deleted.", "info");
     location.href = "index.html";
   };

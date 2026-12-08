@@ -2,7 +2,7 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { createDb, ensureSchema } = require("../db");
-const { seed } = require("../seed");
+const { seed, wipe } = require("../seed");
 const { createApp } = require("../app");
 
 let server, base, db;
@@ -19,8 +19,10 @@ async function call(method, path, { body, as } = {}) {
 }
 
 before(async () => {
-  db = createDb({ file: ":memory:", databaseUrl: "" });
+  // Set TEST_DATABASE_URL to run the same tests against PostgreSQL
+  db = process.env.TEST_DATABASE_URL ? createDb({ databaseUrl: process.env.TEST_DATABASE_URL }) : createDb({ file: ":memory:", databaseUrl: "" });
   await ensureSchema(db);
+  await wipe(db);
   await seed(db);
   const app = createApp(db, { jwtSecret: "test-secret", corsOrigins: "*", rateLimit: 10000, authRateLimit: 10000 });
   server = app.listen(0);

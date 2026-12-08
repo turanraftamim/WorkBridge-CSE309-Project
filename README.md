@@ -1,78 +1,147 @@
 # WorkBridge — CSE309 Project
 
-**WorkBridge** connects Bangladesh's skilled and informal workers (electricians, plumbers, cleaners, tutors, designers, developers…) with the people and businesses who need them.
+**WorkBridge** is a full-stack job and service marketplace that connects Bangladesh's skilled and informal workers (electricians, plumbers, cleaners, tutors, designers, developers…) with the people and businesses who need them.
 
-🔗 **Live demo:** https://turanraftamim.github.io/WorkBridge-CSE309-Project/
-
-> **Demo login:** `demo@workbridge.com` / `demo1234` (there is also a "Fill in demo account" button on the login page). You can also register a new account.
+| | |
+|---|---|
+| 🌐 **Website (GitHub Pages)** | https://turanraftamim.github.io/WorkBridge-CSE309-Project/ |
+| 🖥️ **Full app with live server** | Deploy in one click to Render: see [Deploy the server](#-deploy-the-server-backend--database) |
+| 👤 **Demo account** | `demo@workbridge.com` / `demo1234` |
+| 🛡️ **Admin account** | `admin@workbridge.com` / `admin1234` (change this password after deploying!) |
 
 ---
 
-## ✨ What it does
+## 🧱 Architecture
 
-Everything works in the browser — no server required — so it runs on GitHub Pages. Data is stored in `localStorage` and pre-filled with realistic sample data.
+```
+Browser (HTML/CSS/JS)  ──HTTPS/JSON──►  Express REST API (Node.js)  ──Knex──►  SQL database
+  assets/js/app.js                         server/                             SQLite (local)
+  assets/js/pages/*.js                     JWT auth · bcrypt · helmet          PostgreSQL (production)
+```
 
-| Area | Features |
-|---|---|
-| **Home** | Hero search (keyword + city), category tiles with live counts, latest jobs, “I want work / I want to hire” tabs, testimonials, call to action |
-| **Find work** | Keyword search, city, Jobs/Services toggle, category, job type, budget, urgent & remote filters, sorting, pagination, removable filter chips, shareable URLs, mobile filter drawer |
-| **Job details** | Breadcrumbs, full description, budget & facts, poster profile, apply modal with validation, save, copy link, message poster, similar jobs, sticky mobile apply bar |
-| **Post a job / service** | Step-by-step form, skill tags, budget types, inline validation, **live preview**, quality tips checklist, **draft autosave**, edit mode |
-| **My posts** | Filter by status, close / reopen (with undo), delete (with confirmation), review applicants, shortlist / hire / decline, message applicants |
-| **Applications** | Status stats, progress timeline, “what happens next” hints, filters, withdraw (with confirmation + undo) |
-| **Saved jobs** | Bookmark from anywhere, remove closed posts |
-| **Messages** | Conversation list + search, threads with dates, send messages, simulated replies, unread badges, mobile list/thread view |
-| **Notifications** | Unread filter, mark read / mark all, delete with undo, badge in header |
-| **Dashboard** | Real stats, personalised job recommendations (skills + city), profile strength checklist, recent activity & posts |
-| **Profile & settings** | Profile editor with completeness meter, skill suggestions, unsaved-change warning; dark mode, notification & privacy switches, change password, reset demo data, delete account |
-| **Auth** | Register (role, password strength, validation), log in, log out, protected pages redirect back after login |
+- **Front end:** plain HTML, CSS and JavaScript, so there's no build step. One design system (`assets/css/style.css`) with light and dark mode.
+- **Back end:** Node.js + Express REST API (`server/`).
+- **Database:** SQL through Knex. **SQLite** runs locally with zero setup; **PostgreSQL** is used in production when `DATABASE_URL` is set.
+- **Two modes, same code:**
+  - **Live mode:** when the server is running, the site uses the API and a real shared database. Everyone sees the same jobs and messages.
+  - **Demo mode:** with no server (e.g. plain GitHub Pages), the site still works fully and saves data in the visitor's browser. The footer shows which mode is active.
 
-## 🧠 HCI / UX principles applied
+## ✨ Features
 
-- **Visibility of system status** — toasts after every action, loading states on buttons, unread badges, progress bars.
-- **User control & freedom** — undo for close/withdraw/delete-notification, cancel on every dialog, Escape closes menus and dialogs.
-- **Error prevention & recovery** — inline, specific validation messages; confirmation before anything permanent; draft autosave.
-- **Consistency** — one design system (`assets/css/style.css`) and one shared header/footer for all pages.
-- **Recognition over recall** — clear labels with icons, breadcrumbs, current page highlighted, filter chips show what's applied.
-- **Accessibility** — semantic HTML, skip link, labelled form fields, `aria-*` states, keyboard-navigable tabs and menus, visible focus rings, 44px touch targets, `prefers-reduced-motion`, good colour contrast, dark mode.
-- **Responsive / mobile-first** — works from 320px phones to wide desktops.
+**For workers and employers**
+- Register / log in / log out, protected pages, "keep me logged in"
+- Search jobs and services: keyword, city, category, job type, budget, urgent, remote, sort, pagination, shareable URLs
+- Job details: apply with a note and a rate, save, share, message the poster, report the post, similar jobs
+- Post / edit jobs or services with live preview, quality tips and draft autosave
+- My posts: close / reopen / delete, review applicants, shortlist, hire, decline, message
+- Applications tracker with progress and withdraw (with undo)
+- Saved jobs, notifications (mark read / delete with undo), real-time-ish messaging (updates every 5 s)
+- Dashboard with personalised recommendations and profile strength
+- Profile editor, settings (dark mode, notification and privacy switches, change password, delete account)
+
+**Admin panel** (`admin.html`, admins only)
+- Overview stats: members, posts, applications, hires, items needing attention, posts by category
+- Users: search, filter, verify, suspend / reactivate, make admin, reset password (temporary password), delete
+- Posts: search, filter, take down / restore (owner is notified), delete
+- Reports: review reported posts, take down, resolve, dismiss
+- Support inbox: messages from the contact form, reply by email, resolve, delete
+
+**Security**
+- Passwords hashed with **bcrypt**; sessions use signed **JWT** tokens (7 days)
+- Every write checks permissions on the server (owner-only edits, admin-only routes, chat members only)
+- Input validation on every endpoint; parameterised SQL (no SQL injection); output escaped in the UI (no XSS)
+- `helmet` security headers + Content-Security-Policy, CORS allow-list, rate limiting (stricter on login and register)
+- Suspended accounts are locked out immediately
+
+## 🧠 HCI / UX principles
+
+- **Visibility of system status:** toasts after every action, loading states, unread badges, a "waking up the server" message on cold start.
+- **User control and freedom:** undo for close, withdraw and delete; cancel on every dialog; Escape closes menus.
+- **Error prevention and recovery:** specific inline validation (also from the server, shown next to the right field); confirmation before anything permanent; draft autosave.
+- **Consistency and recognition:** shared header and footer, breadcrumbs, highlighted current page, visible filter chips.
+- **Accessibility:** semantic HTML, skip link, labelled fields, ARIA states, keyboard-navigable tabs and menus, visible focus, 44px touch targets, reduced-motion support, dark mode.
+- **Responsive:** from 320px phones to wide desktops. Admin tables turn into cards on mobile.
 
 ## 📁 Project structure
 
 ```
-├── index.html, search.html, job-details.html, post-job.html, …   # 19 pages
-├── 404.html
+├── *.html                      # 20 pages (index, search, job-details, post-job, dashboard, admin, …)
 ├── assets/
-│   ├── css/style.css          # design system (tokens, components, layouts, dark mode)
-│   ├── img/favicon.svg
+│   ├── css/style.css           # design system
 │   └── js/
-│       ├── app.js             # data store + seed data, auth, header/footer, toasts, dialogs, validation
-│       └── pages/*.js         # one script per page
-└── .github/workflows/pages.yml  # auto-deploy to GitHub Pages
+│       ├── config.js           # API address (empty = demo mode)
+│       ├── seed.js             # sample data (shared by browser demo + database seed)
+│       ├── app.js              # data layer (API or browser), auth, layout, UI helpers
+│       └── pages/*.js          # one script per page
+├── server/
+│   ├── index.js                # entry point (npm start)
+│   ├── app.js                  # Express app, security middleware, static site
+│   ├── db.js                   # Knex connection + database schema
+│   ├── seed.js                 # loads sample data into the database
+│   ├── auth.js · lib.js        # JWT auth, validation, mappers
+│   ├── routes/api.js           # public + member API
+│   ├── routes/admin.js         # admin API
+│   └── test/api.test.js        # API tests
+├── render.yaml                 # one-click Render deployment
+└── .github/workflows/          # GitHub Pages deploy + automated tests
 ```
-
-## 🚀 Deploy on GitHub Pages
-
-**Option A — GitHub Actions (included):**
-1. Go to **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to `main`. The workflow publishes the site automatically (see the **Actions** tab).
-
-**Option B — from the branch:**
-1. **Settings → Pages → Source: Deploy from a branch**.
-2. Branch **main**, folder **/ (root)** → **Save**.
-
-The site will be live at `https://<username>.github.io/<repo-name>/` within a minute or two.
 
 ## 💻 Run locally
 
-No build step. Open `index.html` directly, or serve the folder:
+Requires **Node.js 18+**.
 
 ```bash
-python -m http.server 8000
-# then open http://localhost:8000
+npm install
+npm start
+# → http://localhost:3000  (creates data/workbridge.db and fills it with sample data)
 ```
 
-## ⚠️ Notes
+- `npm test` runs the API tests (SQLite in memory). Set `TEST_DATABASE_URL` to test against PostgreSQL.
+- `npm run seed` wipes the database and restores the sample data.
+- Copy `.env.example` to `.env` to change settings.
 
-This is a front-end academic prototype. Accounts, posts and messages are stored only in your browser's `localStorage` and passwords are only lightly obfuscated — do not use real passwords. Use **Settings → Reset demo data** to restore the original sample data.
+## 🚀 Deploy the server (backend + database)
+
+### One click on Render
+1. Sign in to [render.com](https://render.com) with GitHub.
+2. **New → Blueprint**, choose this repository, then **Apply**. Render reads `render.yaml` and creates the web server and a PostgreSQL database.
+3. When it's live (about 3–5 minutes), open `https://<your-service>.onrender.com`. That's the full site with the real database.
+4. To make the GitHub Pages site use the same server, set the API address in `assets/js/config.js`:
+   ```js
+   window.WB_CONFIG = { apiBase: "https://<your-service>.onrender.com/api" };
+   ```
+5. **Log in as admin and change the admin password** (Settings → Change password).
+
+> **Free-plan notes:** the free server sleeps after 15 minutes without visitors, so the first visit after that takes about a minute (the site shows a "waking up" message). **Render's free database is deleted after 30 days.** For permanent free storage, create a free PostgreSQL database at [Neon](https://neon.tech) or [Supabase](https://supabase.com), copy its connection string, and set it as `DATABASE_URL` on the Render service (Environment tab). The server creates the tables automatically.
+
+### Environment variables
+
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string. Empty = SQLite file in `data/` |
+| `JWT_SECRET` | Long random string for signing logins (**required** in production) |
+| `CORS_ORIGINS` | Comma-separated sites allowed to call the API (e.g. your GitHub Pages URL) |
+| `SEED` | `false` to start with an empty database instead of sample data |
+| `PORT` | Port to listen on (default 3000) |
+
+## 🔌 API overview
+
+All responses are JSON. Errors look like `{ "error": "message", "field": "email" }`. Authenticated routes need `Authorization: Bearer <token>`.
+
+| Method & path | Who | What |
+|---|---|---|
+| `POST /api/auth/register` · `POST /api/auth/login` | anyone | create account / log in → `{ token, user }` |
+| `GET /api/bootstrap` | anyone | everything the current page needs (public jobs, or the member's data) |
+| `GET/PATCH/DELETE /api/me` · `POST /api/me/password` | member | profile, settings, password, delete account |
+| `GET /api/jobs` · `GET /api/jobs/:id` | anyone | list / view posts |
+| `POST /api/jobs` · `PATCH/DELETE /api/jobs/:id` | member / owner | create, edit, close, delete posts |
+| `POST /api/jobs/:id/apply` · `PATCH /api/applications/:id` | member | apply; owner shortlists/hires/declines; applicant withdraws |
+| `PUT/DELETE /api/saved/:jobId` | member | save / unsave |
+| `GET/POST /api/conversations` · `POST /api/conversations/:id/messages` | member | messaging |
+| `PATCH/DELETE /api/notifications/:id` · `POST /api/notifications/read-all` | member | notifications |
+| `POST /api/jobs/:id/report` · `POST /api/contact` | member / anyone | report a post, contact support |
+| `/api/admin/*` | admin | stats, users, posts, reports, support inbox |
+
+## 🗄️ Database tables
+
+`users` · `jobs` · `applications` · `saved_jobs` · `conversations` · `conversation_members` · `messages` · `notifications` · `reports` · `contact_messages`. They're defined in `server/db.js` and created automatically on first start.

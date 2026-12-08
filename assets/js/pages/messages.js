@@ -1,6 +1,6 @@
 /* Messaging: conversation list, thread, compose, simulated replies (no server on GitHub Pages). */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$, esc } = WB;
   const me = WB.auth.user();
   const chat = $("#chat");
@@ -9,8 +9,9 @@
 
   // Deep links: ?to=userId&job=jobId starts/opens a chat, ?c=id opens one
   const p = WB.params();
-  if (p.get("to") && p.get("to") !== me.id && WB.db.data.users.some((u) => u.id === p.get("to"))) {
-    activeId = WB.chats.start(p.get("to"), p.get("job")).id;
+  if (p.get("to") && p.get("to") !== me.id) {
+    try { activeId = (await WB.chats.start(p.get("to"), p.get("job"))).id; history.replaceState(null, "", "messages.html?c=" + activeId); }
+    catch (err) { WB.toast(err.message, "error"); }
   } else if (p.get("c")) activeId = p.get("c");
   else if (matchMedia("(min-width: 961px)").matches) activeId = WB.chats.mine()[0]?.id || null;
 
@@ -31,7 +32,7 @@
 
   function renderThread() {
     chat.classList.toggle("has-active", !!activeId);
-    const c = WB.db.data.conversations.find((x) => x.id === activeId);
+    const c = WB.chats.get(activeId);
     if (!c) return;
     WB.chats.markRead(c);
     const other = WB.chats.other(c);
@@ -59,16 +60,20 @@
       </form>`;
     const b = $("#chat-body"); b.scrollTop = b.scrollHeight;
 
-    $("#compose").onsubmit = (e) => {
+    $("#compose").onsubmit = async (e) => {
       e.preventDefault();
       const input = $("#msg");
       const text = input.value.trim();
       if (!text) { input.focus(); return; }
-      WB.chats.send(c, text);
-      input.value = "";
-      renderThread(); renderList();
-      $("#msg").focus();
-      simulateReply(c);
+      const btn = e.target.querySelector("[type=submit]");
+      btn.disabled = true;
+      try {
+        await WB.chats.send(c, text);
+        input.value = "";
+        renderThread(); renderList();
+        $("#msg").focus();
+        if (WB.MODE === "local") simulateReply(c);
+      } catch (err) { WB.toast(err.message, "error"); btn.disabled = false; }
     };
     WB.refreshChrome();
   }
@@ -113,4 +118,19 @@
 
   renderList();
   if (activeId) renderThread();
+
+  // Live mode: check for new messages every 5 seconds while the tab is visible
+  if (WB.MODE === "api") {
+    setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        if (await WB.chats.refresh()) {
+          const typing = $("#msg") && $("#msg").value;
+          const focused = document.activeElement && document.activeElement.id === "msg";
+          renderList();
+          if (activeId) { renderThread(); if (typing) $("#msg").value = typing; if (focused) $("#msg").focus(); }
+        }
+      } catch (e) { /* offline: try again next tick */ }
+    }, 5000);
+  }
 })();

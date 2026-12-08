@@ -47,8 +47,42 @@
         </div>
       </form>
     </dialog>
+
+    <dialog class="modal" id="report-modal" aria-labelledby="report-title">
+      <form id="report-form" novalidate>
+        <div class="modal-head">
+          <h2 id="report-title">Report this post</h2>
+          <button class="icon-btn" type="button" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <p class="muted">Reports are confidential. Our moderators review every one.</p>
+          <div class="field">
+            <label for="reason">What's wrong? <span class="req" aria-hidden="true">*</span></label>
+            <select class="select" id="reason" name="reason">
+              <option value="">Choose a reason</option>
+              <option>Scam or fraud</option>
+              <option>Asks for payment to apply</option>
+              <option>Suspicious pay</option>
+              <option>Offensive or discriminatory</option>
+              <option>Wrong category or duplicate</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field mb-0">
+            <label for="details">Details <span class="subtle">(optional)</span></label>
+            <textarea class="textarea" id="details" name="details" maxlength="1000" rows="3" placeholder="Anything that helps us understand the problem"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" type="button" data-close>Cancel</button>
+          <button class="btn btn-danger" type="submit"><i class="fa-regular fa-flag" aria-hidden="true"></i> Send report</button>
+        </div>
+      </form>
+    </dialog>
   </main>
   <footer id="site-footer"></footer>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/pages/job-details.js"></script>
 </body>

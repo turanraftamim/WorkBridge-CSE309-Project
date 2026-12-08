@@ -1,6 +1,6 @@
 /* Job details: view, apply, save, share, message the poster, manage own post. */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, esc } = WB;
   const root = $("#job-root");
   const id = WB.params().get("id");
@@ -101,6 +101,7 @@
           </div>
 
           <div class="alert alert-info"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><p><strong>Stay safe:</strong> never pay to apply for a job, and keep conversations on WorkBridge until you meet in person.</p></div>
+          ${!mine ? `<button class="btn btn-ghost btn-sm" type="button" data-report style="justify-self:start"><i class="fa-regular fa-flag" aria-hidden="true"></i> Report this post</button>` : ""}
         </aside>
 
         <section class="card detail-extra" aria-labelledby="similar-title">
@@ -152,18 +153,37 @@
     }
   });
 
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
     if (!WB.validate(form, rules)) return;
     const btn = form.querySelector("[type=submit]");
     btn.classList.add("is-loading");
-    setTimeout(() => {
-      WB.apps.create(job.id, form.cover.value.trim(), form.rate.value);
-      btn.classList.remove("is-loading");
+    try {
+      await WB.apps.create(job.id, form.cover.value.trim(), form.rate.value);
       modal.close(); form.reset();
       render(); WB.refreshChrome();
       WB.toast("Application sent! We'll notify you when the employer responds.", "success", { action: { label: "Track", onClick: () => (location.href = "applications.html") } });
-    }, 500);
+    } catch (err) { WB.formError(form, err); }
+    finally { btn.classList.remove("is-loading"); }
+  };
+
+  // Report a post
+  const rModal = $("#report-modal"), rForm = $("#report-form");
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-report]")) return;
+    if (!WB.auth.user()) return needLogin("report a post");
+    WB.openModal(rModal);
+  });
+  rForm.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!WB.validate(rForm, { reason: (v) => (!v ? "Choose a reason." : "") })) return;
+    const btn = rForm.querySelector("[type=submit]"); btn.classList.add("is-loading");
+    try {
+      await WB.jobs.report(job.id, rForm.reason.value, rForm.details.value.trim());
+      rModal.close(); rForm.reset();
+      WB.toast("Thanks — our team will review this post.");
+    } catch (err) { WB.formError(rForm, err); }
+    finally { btn.classList.remove("is-loading"); }
   };
 
   render();

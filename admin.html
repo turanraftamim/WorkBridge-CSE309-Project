@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin panel · WorkBridge</title>
+  <meta name="description" content="Manage WorkBridge users, posts, reports and support messages.">
+  <meta name="theme-color" content="#2952cc">
+  <meta property="og:title" content="Admin panel · WorkBridge">
+  <meta property="og:description" content="Manage WorkBridge users, posts, reports and support messages.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wb_theme")||"light"}catch(e){}</script>
+</head>
+<body data-page="admin" data-auth="admin">
+  <header id="site-header"></header>
+  <main id="main" tabindex="-1">
+    <section class="page-head">
+      <div class="container">
+        <div class="flex between wrap">
+          <div>
+            <span class="eyebrow"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Administrator</span>
+            <h1>Admin panel</h1>
+            <p id="admin-sub">Keep WorkBridge safe and running smoothly.</p>
+          </div>
+          <button class="btn" type="button" id="refresh"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh</button>
+        </div>
+        <div class="tabs mt-2 admin-tabs" role="tablist" aria-label="Admin sections">
+          <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+          <button role="tab" id="t-users" aria-controls="p-users" aria-selected="false" tabindex="-1">Users</button>
+          <button role="tab" id="t-posts" aria-controls="p-posts" aria-selected="false" tabindex="-1">Posts</button>
+          <button role="tab" id="t-reports" aria-controls="p-reports" aria-selected="false" tabindex="-1">Reports <span class="badge badge-danger hidden" id="b-reports"></span></button>
+          <button role="tab" id="t-inbox" aria-controls="p-inbox" aria-selected="false" tabindex="-1">Support inbox <span class="badge badge-warn hidden" id="b-inbox"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="container" style="padding-block:1.75rem 4rem">
+      <section role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+        <div class="stat-cards" id="stats"></div>
+        <div class="grid grid-2" style="align-items:start">
+          <div class="card"><div class="card-head"><h2>Active posts by category</h2></div><div id="cat-bars"></div></div>
+          <div class="card"><div class="card-head"><h2>Newest members</h2><button class="btn btn-ghost btn-sm" type="button" data-goto="t-users">All users</button></div><ul class="list" id="recent-users"></ul></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="p-users" aria-labelledby="t-users" hidden>
+        <div class="toolbar">
+          <div class="input-group grow"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><label class="sr-only" for="u-q">Search users</label><input class="input" id="u-q" type="search" placeholder="Search by name or email"></div>
+          <label class="sr-only" for="u-filter">Filter users</label>
+          <select class="select" id="u-filter"><option value="">All users</option><option value="worker">Workers</option><option value="employer">Employers</option><option value="admin">Admins</option><option value="suspended">Suspended</option></select>
+        </div>
+        <div class="table-wrap"><table class="table" aria-describedby="u-count"><thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Activity</th><th scope="col">Joined</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="users"></tbody></table></div>
+        <p class="subtle mt-1" id="u-count"></p>
+      </section>
+
+      <section role="tabpanel" id="p-posts" aria-labelledby="t-posts" hidden>
+        <div class="toolbar">
+          <div class="input-group grow"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><label class="sr-only" for="j-q">Search posts</label><input class="input" id="j-q" type="search" placeholder="Search by title or poster"></div>
+          <label class="sr-only" for="j-filter">Filter posts</label>
+          <select class="select" id="j-filter"><option value="">All posts</option><option value="active">Active</option><option value="closed">Closed</option><option value="removed">Removed</option></select>
+        </div>
+        <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Post</th><th scope="col">Posted by</th><th scope="col">Budget</th><th scope="col">Activity</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="posts"></tbody></table></div>
+        <p class="subtle mt-1" id="j-count"></p>
+      </section>
+
+      <section role="tabpanel" id="p-reports" aria-labelledby="t-reports" hidden>
+        <div class="toolbar"><div class="chips" role="group" aria-label="Filter reports" id="r-chips">
+          <button class="chip chip-toggle" type="button" data-rf="open" aria-pressed="true">Open</button>
+          <button class="chip chip-toggle" type="button" data-rf="" aria-pressed="false">All</button>
+        </div></div>
+        <div id="reports"></div>
+      </section>
+
+      <section role="tabpanel" id="p-inbox" aria-labelledby="t-inbox" hidden>
+        <div class="toolbar"><div class="chips" role="group" aria-label="Filter messages" id="m-chips">
+          <button class="chip chip-toggle" type="button" data-mf="open" aria-pressed="true">Open</button>
+          <button class="chip chip-toggle" type="button" data-mf="" aria-pressed="false">All</button>
+        </div></div>
+        <div id="inbox"></div>
+      </section>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/seed.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/admin.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* My posts: close/reopen/delete posts, review applicants (shortlist, hire, decline, message). */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$, esc } = WB;
   const me = WB.auth.user();
   let filter = "all";
@@ -93,31 +93,36 @@
     if (s) {
       const j = WB.jobs.get(s.dataset.statusToggle);
       const closing = j.status === "active";
-      WB.jobs.update(j.id, { status: closing ? "closed" : "active" });
-      render();
-      WB.toast(closing ? "Post closed. It no longer appears in search." : "Post reopened and visible in search.", "success", {
-        action: { label: "Undo", onClick: () => { WB.jobs.update(j.id, { status: closing ? "active" : "closed" }); render(); } },
-      });
+      try {
+        await WB.jobs.setStatus(j.id, closing ? "closed" : "active");
+        render();
+        WB.toast(closing ? "Post closed. It no longer appears in search." : "Post reopened and visible in search.", "success", {
+          action: { label: "Undo", onClick: async () => { await WB.jobs.setStatus(j.id, closing ? "active" : "closed").catch((er) => WB.toast(er.message, "error")); render(); } },
+        });
+      } catch (err) { WB.toast(err.message, "error"); }
     }
     const d = e.target.closest("[data-delete]");
     if (d) {
       const j = WB.jobs.get(d.dataset.delete);
       const ok = await WB.confirm({ title: "Delete this post?", text: `“${j.title}” and all of its applications will be permanently removed. If you just want to stop new applicants, close the post instead.`, confirmLabel: "Delete post", danger: true });
       if (!ok) return;
-      WB.jobs.remove(j.id); render(); WB.toast("Post deleted.", "info");
+      try { await WB.jobs.remove(j.id); render(); WB.toast("Post deleted.", "info"); }
+      catch (err) { WB.toast(err.message, "error"); }
     }
     const st = e.target.closest("[data-set]");
     if (st) {
       const status = st.dataset.set;
-      const a = WB.db.data.applications.find((x) => x.id === st.dataset.app);
+      const a = WB.apps.get(st.dataset.app);
       const name = WB.userById(a.userId).name;
       if (status === "accepted") {
         const ok = await WB.confirm({ title: `Hire ${name}?`, text: "We'll let them know they've been hired. You can still message them to agree on the details.", confirmLabel: "Hire" });
         if (!ok) return;
       }
-      WB.apps.setStatus(a.id, status);
-      render();
-      WB.toast({ interview: `${name} shortlisted for interview.`, accepted: `You hired ${name}! 🎉`, rejected: `${name} was notified.` }[status]);
+      try {
+        await WB.apps.setStatus(a.id, status);
+        render();
+        WB.toast({ interview: `${name} shortlisted for interview.`, accepted: `You hired ${name}! 🎉`, rejected: `${name} was notified.` }[status]);
+      } catch (err) { WB.toast(err.message, "error"); }
     }
     const m = e.target.closest("[data-msg]");
     if (m) location.href = `messages.html?to=${m.dataset.msg}&job=${m.dataset.job}`;

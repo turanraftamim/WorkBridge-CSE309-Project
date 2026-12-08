@@ -1,6 +1,6 @@
 /* Applications tracker with status progress, filters and withdraw (with confirmation). */
-(function () {
-  if (!WB.boot()) return;
+(async function () {
+  if (!(await WB.boot())) return;
   const { $, $$, esc } = WB;
   let filter = WB.params().get("status") || "all";
   let sort = "new";
@@ -70,13 +70,15 @@
     if (f) { filter = f.dataset.f; render(); }
     const w = e.target.closest("[data-withdraw]");
     if (w) {
-      const a = WB.db.data.applications.find((x) => x.id === w.dataset.withdraw);
+      const a = WB.apps.get(w.dataset.withdraw);
       const j = WB.jobs.get(a.jobId);
       const ok = await WB.confirm({ title: "Withdraw application?", text: `The employer will no longer see your application for “${j.title}”. You can apply again later while the job is open.`, confirmLabel: "Withdraw", danger: true });
       if (!ok) return;
       const prev = a.status;
-      a.status = "withdrawn"; WB.db.save(); render();
-      WB.toast("Application withdrawn.", "info", { action: { label: "Undo", onClick: () => { a.status = prev; WB.db.save(); render(); } } });
+      try {
+        await WB.apps.setStatus(a.id, "withdrawn"); render();
+        WB.toast("Application withdrawn.", "info", prev === "pending" ? { action: { label: "Undo", onClick: async () => { await WB.apps.setStatus(a.id, "pending").catch((er) => WB.toast(er.message, "error")); render(); } } } : {});
+      } catch (err) { WB.toast(err.message, "error"); }
     }
   });
   $("#sort").onchange = (e) => { sort = e.target.value; render(); };
