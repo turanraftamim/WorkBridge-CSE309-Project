@@ -1,907 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Post a Job or Service - WorkBridge</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    :root {
-      --light-blue: #a8c0ff;
-      --ash: #e3e6e8;
-      --white: #ffffff;
-      --dark-blue: #3357a4;
-      --gray-dark: #3a3a3a;
-      --btn-hover: #274a85;
-      --success: #4caf50;
-      --warning: #ff9800;
-      --danger: #f44336;
-      --info: #2196f3;
-    }
-    * {
-      margin: 0; padding: 0; box-sizing: border-box;
-    }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: var(--ash);
-      color: var(--gray-dark);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    
-    /* Header */
-    header {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      position:sticky;
-      top:0;
-      z-index:1000;
-      background-color:var(--light-blue);
-      padding:0.8rem 1.5rem;
-      box-shadow:0 2px 5px rgba(0,0,0,0.1);
-    }
-
-    header .menu-btn {
-      font-size:1.5rem;
-      background:none;
-      border:none;
-      cursor:pointer;
-      color:var(--dark-blue);
-    }
-
-    header .logo {
-      font-weight:700;
-      font-size:1.8rem;
-      color:var(--dark-blue);
-      letter-spacing:2px;
-      cursor:pointer;
-      user-select:none;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .user-actions {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .user-actions .notification-badge {
-      position: relative;
-      cursor: pointer;
-    }
-
-    .user-actions .badge {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      background-color: var(--danger);
-      color: white;
-      border-radius: 50%;
-      width: 18px;
-      height: 18px;
-      font-size: 0.7rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .user-actions .profile {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-    }
-
-    .user-actions .profile-img {
-      width: 35px;
-      height: 35px;
-      border-radius: 50%;
-      background-color: var(--dark-blue);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-    }
-    
-    /* Sidebar */
-    .sidebar {
-      position:fixed;
-      top:0;
-      left:-250px;
-      width:250px;
-      height:100%;
-      background-color:var(--white);
-      box-shadow:2px 0 5px rgba(0,0,0,0.2);
-      padding:2rem 1rem;
-      transition:left 0.3s ease;
-      z-index:1001;
-      overflow-y:auto;
-    }
-
-    .sidebar h2 {
-      margin-bottom:1.5rem;
-      color:var(--dark-blue);
-      text-align:center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-
-    .sidebar ul { list-style:none; }
-    .sidebar ul li { margin-bottom:1rem; }
-    .sidebar ul li a {
-      text-decoration:none;
-      color:var(--dark-blue);
-      font-weight:600;
-      display:flex;
-      align-items:center;
-      gap:0.5rem;
-      padding:0.6rem 0.8rem;
-      border-radius:5px;
-      transition:background-color 0.3s ease, color 0.3s ease;
-    }
-    .sidebar ul li a.active,
-    .sidebar ul li a:hover { background-color:var(--dark-blue); color:var(--white); }
-
-    .overlay {
-      position:fixed;
-      top:0; left:0;
-      width:100%; height:100%;
-      background:rgba(0,0,0,0.3);
-      display:none;
-      z-index:100;
-    }
-
-    /* Main Content */
-    main {
-      flex-grow: 1;
-      max-width: 1000px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-    }
-    
-    .post-container {
-      background-color: var(--white);
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      overflow: hidden;
-    }
-    
-    .post-header {
-      background: linear-gradient(135deg, var(--light-blue), var(--dark-blue));
-      color: white;
-      padding: 2rem;
-      text-align: center;
-    }
-    
-    .post-header h1 {
-      font-size: 2.2rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .post-header p {
-      opacity: 0.9;
-    }
-    
-    .post-content {
-      padding: 2rem;
-    }
-    
-    .form-tabs {
-      display: flex;
-      border-bottom: 2px solid var(--light-blue);
-      margin-bottom: 2rem;
-    }
-    
-    .form-tab {
-      padding: 1rem 1.5rem;
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--gray-dark);
-      border-bottom: 3px solid transparent;
-      transition: all 0.3s ease;
-    }
-    
-    .form-tab.active {
-      color: var(--dark-blue);
-      border-bottom: 3px solid var(--dark-blue);
-    }
-    
-    .form-tab:hover {
-      color: var(--dark-blue);
-    }
-    
-    .post-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-    
-    .form-section {
-      background-color: var(--ash);
-      padding: 1.5rem;
-      border-radius: 8px;
-    }
-    
-    .form-section h3 {
-      color: var(--dark-blue);
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1.5rem;
-    }
-    
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-    
-    .form-group label {
-      font-weight: 600;
-      color: var(--dark-blue);
-      font-size: 0.9rem;
-    }
-    
-    .form-group .required::after {
-      content: '*';
-      color: var(--danger);
-      margin-left: 0.3rem;
-    }
-    
-    .input-with-icon {
-      position: relative;
-    }
-    
-    .input-with-icon i {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #777;
-    }
-    
-    .input-with-icon input, 
-    .input-with-icon textarea,
-    .input-with-icon select {
-      padding-left: 40px;
-    }
-    
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      padding: 0.8rem 1rem;
-      border: 1.5px solid #ddd;
-      border-radius: 5px;
-      font-size: 1rem;
-      transition: all 0.3s ease;
-      width: 100%;
-    }
-    
-    .form-group input:focus,
-    .form-group textarea:focus,
-    .form-group select:focus {
-      border-color: var(--dark-blue);
-      outline: none;
-      box-shadow: 0 0 0 3px rgba(51, 87, 164, 0.2);
-    }
-    
-    .form-group textarea {
-      resize: vertical;
-      min-height: 120px;
-    }
-    
-    .skills-input-container {
-      position: relative;
-    }
-    
-    .skills-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-    
-    .skill-tag {
-      background-color: var(--light-blue);
-      color: var(--dark-blue);
-      padding: 0.4rem 0.8rem;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-    
-    .skill-tag .remove-skill {
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    
-    .budget-range {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-    
-    .budget-range span {
-      color: var(--dark-blue);
-      font-weight: 600;
-    }
-    
-    input[type="range"] {
-      flex: 1;
-      height: 5px;
-      -webkit-appearance: none;
-      background: #ddd;
-      border-radius: 5px;
-      outline: none;
-    }
-    
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      background: var(--dark-blue);
-      border-radius: 50%;
-      cursor: pointer;
-    }
-    
-    .form-actions {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-top: 2rem;
-      padding-top: 2rem;
-      border-top: 1px solid #eee;
-    }
-    
-    .btn {
-      padding: 0.8rem 2rem;
-      border: none;
-      border-radius: 5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    
-    .btn-primary {
-      background-color: var(--dark-blue);
-      color: var(--white);
-    }
-    
-    .btn-primary:hover {
-      background-color: var(--btn-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-    }
-    
-    .btn-secondary {
-      background-color: transparent;
-      color: var(--dark-blue);
-      border: 2px solid var(--dark-blue);
-    }
-    
-    .btn-secondary:hover {
-      background-color: rgba(51, 87, 164, 0.1);
-    }
-    
-    .form-tips {
-      background-color: var(--light-blue);
-      padding: 1.5rem;
-      border-radius: 8px;
-      margin-top: 2rem;
-    }
-    
-    .form-tips h3 {
-      color: var(--dark-blue);
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    
-    .tips-list {
-      list-style: none;
-    }
-    
-    .tips-list li {
-      margin-bottom: 0.8rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
-    
-    .tips-list li i {
-      color: var(--dark-blue);
-      margin-top: 0.2rem;
-    }
-    
-    footer {
-      text-align: center;
-      margin: 2rem 0;
-      padding: 1.5rem;
-      background-color: var(--white);
-      border-top: 2px solid var(--light-blue);
-      font-size: 0.9rem;
-    }
-    
-    footer p {
-      margin-bottom: 0.5rem;
-    }
-    
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 1.5rem;
-      margin-top: 1rem;
-    }
-    
-    .footer-links a {
-      color: var(--dark-blue);
-      text-decoration: none;
-      transition: color 0.3s ease;
-    }
-    
-    .footer-links a:hover {
-      color: #274a85;
-      text-decoration: underline;
-    }
-    
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background-color: var(--success);
-      color: white;
-      padding: 1rem 1.5rem;
-      border-radius: 5px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      z-index: 1000;
-      transform: translateY(100px);
-      opacity: 0;
-      transition: all 0.3s ease;
-    }
-    
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    
-    .toast.error {
-      background-color: var(--danger);
-    }
-    
-    @media (max-width: 900px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    
-    @media (max-width: 768px) {
-      .post-header h1 {
-        font-size: 1.8rem;
-      }
-      
-      .form-tabs {
-        flex-direction: column;
-        border-bottom: none;
-      }
-      
-      .form-tab {
-        border-bottom: 1px solid #ddd;
-        border-left: 3px solid transparent;
-        border-bottom: none;
-      }
-      
-      .form-tab.active {
-        border-left: 3px solid var(--dark-blue);
-        border-bottom: none;
-      }
-      
-      .form-actions {
-        flex-direction: column;
-      }
-      
-      .btn {
-        width: 100%;
-        justify-content: center;
-      }
-      
-      .user-actions .profile span {
-        display: none;
-      }
-    }
-    
-    @media (max-width: 480px) {
-      header {
-        padding: 0.8rem;
-      }
-      
-      header .logo {
-        font-size: 1.5rem;
-      }
-      
-      .post-header, .post-content {
-        padding: 1.5rem;
-      }
-      
-      .budget-range {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.5rem;
-      }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post a job or service · WorkBridge</title>
+  <meta name="description" content="Post a job or offer your service to thousands of people across Bangladesh in about two minutes.">
+  <meta name="theme-color" content="#2952cc">
+  <meta property="og:title" content="Post a job or service · WorkBridge">
+  <meta property="og:description" content="Post a job or offer your service to thousands of people across Bangladesh in about two minutes.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wb_theme")||"light"}catch(e){}</script>
 </head>
-<body>
-  <!-- Header -->
-  <header>
-    <button class="menu-btn" onclick="toggleMenu()">☰</button>
-    <div class="logo">
-      <i class="fas fa-bridge"></i> WorkBridge
-    </div>
-    <div class="user-actions">
-      <div class="notification-badge" onclick="showNotifications()">
-        <i class="fas fa-bell"></i>
-        <span class="badge">3</span>
+<body data-page="post" data-auth="required">
+  <header id="site-header"></header>
+  <main id="main" tabindex="-1">
+    <section class="page-head">
+      <div class="container">
+        <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="index.html">Home</a></li><li><a href="my-posts.html">My posts</a></li><li aria-current="page" id="crumb">New post</li></ol></nav>
+        <h1 id="page-title">Post a job or service</h1>
+        <p>Clear posts get up to 3× more responses. Your draft saves automatically.</p>
       </div>
-      <div class="profile" onclick="toggleProfileMenu()">
-        <div class="profile-img">TS</div>
-        <span>Turan Smith</span>
-        <i class="fas fa-chevron-down"></i>
-      </div>
-    </div>
-  </header>
+    </section>
 
-  <!-- Sidebar -->
-  <div class="sidebar" id="sidebar">
-    <h2><i class="fas fa-bars"></i> Menu</h2>
-    <ul>
-      <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
-      <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
-      <li><a href="search.html"><i class="fas fa-search"></i> Find Jobs/Services</a></li>
-      <li><a href="post-job.html" class="active"><i class="fas fa-bullhorn"></i> Post Job/Service</a></li>
-      <li><a href="dashboard.html"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
-      <li><a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a></li>
-      <li><a href="messages.html"><i class="fas fa-envelope"></i> Messages</a></li>
-      <li><a href="saved-jobs.html"><i class="fas fa-bookmark"></i> Saved Jobs</a></li>
-      <li><a href="applications.html"><i class="fas fa-file-alt"></i> Applications</a></li>
-      <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
-      <li><a href="terms.html"><i class="fas fa-file-contract"></i> Terms & Privacy</a></li>
-      <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
-      <li><a href="login.html" id="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
-    </ul>
-  </div>
-  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-
-  <!-- Main Content -->
-  <main>
-    <div class="post-container">
-      <div class="post-header">
-        <h1>Post a Job or Service</h1>
-        <p>Reach thousands of skilled professionals across Bangladesh</p>
-      </div>
-      
-      <div class="post-content">
-        <div class="form-tabs">
-          <div class="form-tab active" data-tab="job">Post a Job</div>
-          <div class="form-tab" data-tab="service">Offer a Service</div>
+    <div class="container detail-layout">
+      <form id="post-form" novalidate>
+        <div class="card">
+          <h2 style="font-size:1.1rem"><span class="badge badge-brand">1</span> What are you posting?</h2>
+          <div class="segmented" role="radiogroup" aria-label="Post type">
+            <label><input type="radio" name="kind" value="job" checked><span class="seg-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span><span><strong>I'm hiring</strong><small>Find someone for a job</small></span></label>
+            <label><input type="radio" name="kind" value="service"><span class="seg-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></span><span><strong>I offer a service</strong><small>Get found by clients</small></span></label>
+          </div>
         </div>
-        
-        <form class="post-form" id="postForm" novalidate>
-          <div class="form-section">
-            <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="title" class="required">Title</label>
-                <div class="input-with-icon">
-                  <i class="fas fa-heading"></i>
-                  <input type="text" id="title" name="title" placeholder="e.g. Experienced Electrician Needed" required />
-                </div>
-              </div>
-              
-              <div class="form-group">
-                <label for="category" class="required">Category</label>
-                <div class="input-with-icon">
-                  <i class="fas fa-folder"></i>
-                  <select id="category" name="category" required>
-                    <option value="" disabled selected>Select a category</option>
-                    <option value="construction">Construction & Repair</option>
-                    <option value="electrical">Electrical Services</option>
-                    <option value="plumbing">Plumbing</option>
-                    <option value="cleaning">Cleaning Services</option>
-                    <option value="design">Design & Creative</option>
-                    <option value="it">IT & Programming</option>
-                    <option value="teaching">Teaching & Tutoring</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
+
+        <div class="card">
+          <h2 style="font-size:1.1rem"><span class="badge badge-brand">2</span> Basic details</h2>
+          <div class="field">
+            <label for="title">Title <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="title" name="title" maxlength="80" placeholder="e.g. Electrician needed for office rewiring" aria-describedby="title-hint" required>
+            <div class="hint" id="title-hint">Start with the role or service. <span id="title-count">0</span>/80</div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="category">Category <span class="req" aria-hidden="true">*</span></label>
+              <select class="select" id="category" name="category" required><option value="">Choose a category</option></select>
             </div>
-            
-            <div class="form-group">
-              <label for="description" class="required">Description</label>
-              <div class="input-with-icon">
-                <i class="fas fa-align-left"></i>
-                <textarea id="description" name="description" placeholder="Describe the job or service in detail..." required></textarea>
-              </div>
+            <div class="field">
+              <label for="jobType">Job type <span class="req" aria-hidden="true">*</span></label>
+              <select class="select" id="jobType" name="jobType" required><option value="">Choose a type</option></select>
             </div>
           </div>
-          
-          <div class="form-section">
-            <h3><i class="fas fa-map-marker-alt"></i> Location & Details</h3>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="location" class="required">Location</label>
-                <div class="input-with-icon">
-                  <i class="fas fa-map-pin"></i>
-                  <input type="text" id="location" name="location" placeholder="City or area" required />
-                </div>
-              </div>
-              
-              <div class="form-group">
-                <label for="job-type" class="required">Job Type</label>
-                <div class="input-with-icon">
-                  <i class="fas fa-briefcase"></i>
-                  <select id="job-type" name="job-type" required>
-                    <option value="" disabled selected>Select job type</option>
-                    <option value="fulltime">Full-time</option>
-                    <option value="parttime">Part-time</option>
-                    <option value="contract">Contract</option>
-                    <option value="freelance">Freelance</option>
-                    <option value="temporary">Temporary</option>
-                  </select>
-                </div>
-              </div>
+          <div class="field">
+            <label for="description">Description <span class="req" aria-hidden="true">*</span></label>
+            <textarea class="textarea" id="description" name="description" maxlength="2000" rows="7" placeholder="What needs to be done? What experience is required? When should it start?" aria-describedby="desc-hint"></textarea>
+            <div class="hint" id="desc-hint">At least 50 characters. <span id="desc-count">0</span>/2000</div>
+          </div>
+          <div class="field mb-0">
+            <label for="skills-input">Required skills</label>
+            <div class="tag-input" id="skills"><input id="skills-input" placeholder="Type a skill and press Enter" aria-describedby="skills-hint"></div>
+            <div class="hint" id="skills-hint">Add up to 10. Skills help the right people find your post.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.1rem"><span class="badge badge-brand">3</span> Location & timing</h2>
+          <div class="form-row">
+            <div class="field">
+              <label for="location">City <span class="req" aria-hidden="true">*</span></label>
+              <select class="select" id="location" name="location" required><option value="">Choose a city</option></select>
             </div>
-            
-            <div class="form-group">
-              <label for="skills">Required Skills</label>
-              <div class="input-with-icon">
-                <i class="fas fa-tools"></i>
-                <input type="text" id="skills" name="skills" placeholder="e.g. Plumbing, Design, Writing (comma separated)" />
-              </div>
-              <div class="skills-tags" id="skills-tags"></div>
+            <div class="field">
+              <label for="area">Area / neighbourhood</label>
+              <input class="input" id="area" name="area" maxlength="40" placeholder="e.g. Mirpur 10">
             </div>
           </div>
-          
-          <div class="form-section">
-            <h3><i class="fas fa-money-bill-wave"></i> Budget & Compensation</h3>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="budget-type">Budget Type</label>
-                <div class="input-with-icon">
-                  <i class="fas fa-money-check"></i>
-                  <select id="budget-type" name="budget-type">
-                    <option value="fixed">Fixed Price</option>
-                    <option value="hourly">Hourly Rate</option>
-                    <option value="negotiable">Negotiable</option>
-                  </select>
-                </div>
-              </div>
-              
-              <div class="form-group">
-                <label for="budget-amount">Budget Amount (৳)</label>
-                <div class="input-with-icon">
-                  <i class="fas fa-tag"></i>
-                  <input type="number" id="budget-amount" name="budget-amount" placeholder="0.00" min="0" />
-                </div>
-              </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="duration">Duration</label>
+              <input class="input" id="duration" name="duration" maxlength="30" placeholder="e.g. 2 weeks, Ongoing" list="duration-list">
+              <datalist id="duration-list"><option>1 day</option><option>1 week</option><option>2 weeks</option><option>1 month</option><option>Ongoing</option><option>On demand</option></datalist>
             </div>
-            
-            <div class="form-group">
-              <label for="budget-range">Budget Range</label>
-              <div class="budget-range">
-                <span>৳0</span>
-                <input type="range" id="budget-range" name="budget-range" min="0" max="100000" value="5000" step="1000" />
-                <span>৳100,000</span>
-              </div>
-              <div id="budget-value" style="text-align: center; margin-top: 0.5rem; font-weight: 600; color: var(--dark-blue);">
-                Selected: ৳5,000
-              </div>
+            <div class="field">
+              <label for="experience">Experience level</label>
+              <select class="select" id="experience" name="experience"><option>Any</option><option>Entry level</option><option>Mid level</option><option>Senior</option></select>
             </div>
           </div>
-          
-          <div class="form-tips">
-            <h3><i class="fas fa-lightbulb"></i> Posting Tips</h3>
-            <ul class="tips-list">
-              <li><i class="fas fa-check-circle"></i> Be specific about requirements and expectations</li>
-              <li><i class="fas fa-check-circle"></i> Include clear budget ranges to attract qualified candidates</li>
-              <li><i class="fas fa-check-circle"></i> Use relevant skills tags to increase visibility</li>
-              <li><i class="fas fa-check-circle"></i> Provide accurate location information</li>
-            </ul>
+          <label class="check mb-1"><input type="checkbox" name="remote" id="remote"> <span>Can be done remotely / online</span></label>
+          <label class="check"><input type="checkbox" name="urgent" id="urgent"> <span>Mark as urgent <span class="subtle">(shows a red “Urgent” badge)</span></span></label>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.1rem"><span class="badge badge-brand">4</span> Budget</h2>
+          <div class="field">
+            <span class="label" id="bt-label">How will you pay?</span>
+            <div class="chips" role="radiogroup" aria-labelledby="bt-label" id="budget-type">
+              <button type="button" class="chip chip-toggle" role="radio" data-bt="fixed" aria-pressed="true" aria-checked="true">Fixed price</button>
+              <button type="button" class="chip chip-toggle" role="radio" data-bt="hourly" aria-pressed="false" aria-checked="false">Per hour</button>
+              <button type="button" class="chip chip-toggle" role="radio" data-bt="monthly" aria-pressed="false" aria-checked="false">Per month</button>
+              <button type="button" class="chip chip-toggle" role="radio" data-bt="negotiable" aria-pressed="false" aria-checked="false">Negotiable</button>
+            </div>
           </div>
-          
-          <div class="form-actions">
-            <button type="button" class="btn btn-secondary">
-              <i class="fas fa-times"></i> Cancel
-            </button>
-            <button type="submit" class="btn btn-primary">
-              <i class="fas fa-paper-plane"></i> Post Now
-            </button>
+          <div class="form-row">
+            <div class="field">
+              <label for="budgetMin">Minimum (৳) <span class="req" aria-hidden="true" id="min-req">*</span></label>
+              <input class="input" id="budgetMin" name="budgetMin" type="number" inputmode="numeric" min="0" step="100" placeholder="e.g. 15000">
+            </div>
+            <div class="field">
+              <label for="budgetMax">Maximum (৳)</label>
+              <input class="input" id="budgetMax" name="budgetMax" type="number" inputmode="numeric" min="0" step="100" placeholder="Optional">
+            </div>
           </div>
-        </form>
-      </div>
+          <div class="hint" id="budget-hint"></div>
+        </div>
+
+        <div class="flex between wrap mt-3">
+          <button class="btn btn-ghost" type="button" id="discard"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Discard draft</button>
+          <div class="btn-group">
+            <a class="btn" href="my-posts.html">Cancel</a>
+            <button class="btn btn-primary btn-lg" type="submit" id="submit-btn"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish post</button>
+          </div>
+        </div>
+      </form>
+
+      <aside class="detail-aside">
+        <div>
+          <div class="subtle mb-1"><i class="fa-regular fa-eye" aria-hidden="true"></i> Live preview</div>
+          <div id="preview" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h3><i class="fa-regular fa-lightbulb" style="color:var(--warn-500)" aria-hidden="true"></i> Tips for a great post</h3>
+          <ul class="checklist" id="tips"></ul>
+        </div>
+      </aside>
     </div>
   </main>
-
-  <footer>
-    <p>&copy; 2025 WorkBridge — Empowering Jobs & Services in Bangladesh</p>
-    <div class="footer-links">
-      <a href="about.html">About Us</a>
-      <a href="contact.html">Contact</a>
-      <a href="terms.html">Terms & Privacy</a>
-      <a href="help.html">Help Center</a>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast">
-    <i class="fas fa-check-circle"></i>
-    <span id="toast-message">Your job post has been submitted successfully!</span>
-  </div>
-
-  <script>
-    // DOM Elements
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('overlay');
-    const toast = document.getElementById('toast');
-    const postForm = document.getElementById('postForm');
-    const formTabs = document.querySelectorAll('.form-tab');
-    const skillsInput = document.getElementById('skills');
-    const skillsTags = document.getElementById('skills-tags');
-    const budgetRange = document.getElementById('budget-range');
-    const budgetValue = document.getElementById('budget-value');
-    const logoutLink = document.getElementById('logout-link');
-    
-    // Toggle sidebar menu
-    function toggleMenu() {
-      if (sidebar.style.left === '0px') {
-        sidebar.style.left = '-250px';
-        overlay.style.display = 'none';
-      } else {
-        sidebar.style.left = '0px';
-        overlay.style.display = 'block';
-      }
-    }
-    
-    // Show notifications
-    function showNotifications() {
-      showToast('Redirecting to notifications');
-      setTimeout(() => {
-        window.location.href = 'notifications.html';
-      }, 1000);
-    }
-    
-    // Toggle profile menu (would be implemented with a dropdown)
-    function toggleProfileMenu() {
-      showToast('Profile menu would open here');
-    }
-    
-    // Show toast notification
-    function showToast(message, isError = false) {
-      const toastMessage = document.getElementById('toast-message');
-      toastMessage.textContent = message;
-      
-      if (isError) {
-        toast.classList.add('error');
-      } else {
-        toast.classList.remove('error');
-      }
-      
-      toast.classList.add('show');
-      
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 3000);
-    }
-    
-    // Handle form tabs
-    formTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        formTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        
-        const tabType = tab.getAttribute('data-tab');
-        showToast(`Now posting: ${tabType === 'job' ? 'Job' : 'Service'}`);
-      });
-    });
-    
-    // Handle skills input
-    skillsInput.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ',') {
-        e.preventDefault();
-        addSkillTag(this.value.trim().replace(',', ''));
-        this.value = '';
-      }
-    });
-    
-    skillsInput.addEventListener('blur', function() {
-      if (this.value.trim() !== '') {
-        addSkillTag(this.value.trim());
-        this.value = '';
-      }
-    });
-    
-    function addSkillTag(skill) {
-      if (skill === '') return;
-      
-      const tag = document.createElement('div');
-      tag.className = 'skill-tag';
-      tag.innerHTML = `
-        ${skill}
-        <span class="remove-skill" onclick="removeSkillTag(this)">×</span>
-      `;
-      
-      skillsTags.appendChild(tag);
-    }
-    
-    function removeSkillTag(element) {
-      element.parentNode.remove();
-    }
-    
-    // Handle budget range
-    budgetRange.addEventListener('input', function() {
-      const value = parseInt(this.value);
-      const formattedValue = value.toLocaleString('en-BD');
-      budgetValue.textContent = `Selected: ৳${formattedValue}`;
-    });
-    
-    // Form submission handler
-    postForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      
-      // Basic validation
-      const title = document.getElementById('title').value;
-      const category = document.getElementById('category').value;
-      const description = document.getElementById('description').value;
-      const location = document.getElementById('location').value;
-      const jobType = document.getElementById('job-type').value;
-      
-      if (!title || !category || !description || !location || !jobType) {
-        showToast('Please fill in all required fields', true);
-        return;
-      }
-      
-      // Simulate form submission
-      showToast('Your job post has been submitted successfully!');
-      
-      // Reset form
-      setTimeout(() => {
-        postForm.reset();
-        skillsTags.innerHTML = '';
-        budgetRange.value = 5000;
-        budgetValue.textContent = 'Selected: ৳5,000';
-      }, 2000);
-    });
-    
-    // Handle logout
-    logoutLink.addEventListener('click', function(e) {
-      e.preventDefault();
-      showToast('You have been logged out successfully');
-      setTimeout(() => {
-        window.location.href = 'login.html';
-      }, 1500);
-    });
-  </script>
+  <footer id="site-footer"></footer>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/post-job.js"></script>
 </body>
 </html>
