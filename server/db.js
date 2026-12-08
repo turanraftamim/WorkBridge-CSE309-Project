@@ -20,6 +20,9 @@ function createDb(opts = {}) {
       pool: { min: 0, max: 10 },
     });
   }
+  try { require.resolve("better-sqlite3"); } catch (e) {
+    throw new Error("SQLite isn't installed on this machine. Set DATABASE_URL to a PostgreSQL database, or run `npm install better-sqlite3`.");
+  }
   const file = opts.file ?? process.env.DB_FILE ?? path.join(__dirname, "..", "data", "workbridge.db");
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
   return knexLib({
