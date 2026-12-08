@@ -1,7 +1,6 @@
 # One-click deploy to Render (https://render.com) — "New → Blueprint" and pick this repo.
-# Creates the WorkBridge web server (API + website) and a PostgreSQL database.
-# Note: Render's FREE database expires after 30 days. For permanent free storage,
-# point DATABASE_URL at a free Neon or Supabase Postgres instead (see README).
+# Creates the WorkBridge web server (API + website). The database is a free
+# Neon PostgreSQL database (does not expire); Render asks for its connection string.
 services:
   - type: web
     name: workbridge
@@ -16,18 +15,11 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
+      # Paste your Neon connection string here when Render asks
+      # (Neon → your project → Connect → copy the "postgresql://…" string).
       - key: DATABASE_URL
-        fromDatabase:
-          name: workbridge-db
-          property: connectionString
+        sync: false
       - key: CORS_ORIGINS
         value: https://turanraftamim.github.io
       - key: SEED
         value: "true"
-
-databases:
-  - name: workbridge-db
-    plan: free
-    region: singapore
-    databaseName: workbridge
-    user: workbridge

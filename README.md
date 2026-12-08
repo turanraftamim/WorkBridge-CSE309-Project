@@ -104,15 +104,16 @@ npm start
 
 ### One click on Render
 1. Sign in to [render.com](https://render.com) with GitHub.
-2. **New → Blueprint**, choose this repository, then **Apply**. Render reads `render.yaml` and creates the web server and a PostgreSQL database.
-3. When it's live (about 3–5 minutes), open `https://<your-service>.onrender.com`. That's the full site with the real database.
-4. To make the GitHub Pages site use the same server, set the API address in `assets/js/config.js`:
+2. Create a free PostgreSQL database at [neon.tech](https://neon.tech) and copy its connection string (**Connect** → `postgresql://…`).
+3. On Render: **New → Blueprint**, choose this repository, paste the Neon string into `DATABASE_URL` when asked, then **Deploy**.
+4. When it's live (about 3–5 minutes), open `https://<your-service>.onrender.com`. That's the full site with the real database.
+5. To make the GitHub Pages site use the same server, set the API address in `assets/js/config.js`:
    ```js
    window.WB_CONFIG = { apiBase: "https://<your-service>.onrender.com/api" };
    ```
-5. **Log in as admin and change the admin password** (Settings → Change password).
+6. **Log in as admin and change the admin password** (Settings → Change password).
 
-> **Free-plan notes:** the free server sleeps after 15 minutes without visitors, so the first visit after that takes about a minute (the site shows a "waking up" message). **Render's free database is deleted after 30 days.** For permanent free storage, create a free PostgreSQL database at [Neon](https://neon.tech) or [Supabase](https://supabase.com), copy its connection string, and set it as `DATABASE_URL` on the Render service (Environment tab). The server creates the tables automatically.
+> **Free-plan notes:** the free server sleeps after 15 minutes without visitors, so the first visit after that takes about a minute (the site shows a "waking up" message). The database lives on Neon's free plan, which doesn't expire (Render's own free database is deleted after 30 days, so it isn't used). The server creates the tables automatically on first start.
 
 ### Environment variables
 
