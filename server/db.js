@@ -9,10 +9,14 @@ const knexLib = require("knex");
 function createDb(opts = {}) {
   const url = opts.databaseUrl ?? process.env.DATABASE_URL;
   if (url) {
-    const needsSsl = /sslmode=require/.test(url) || process.env.PGSSL === "true";
+    // Hosted Postgres (Neon, Supabase, Render) uses sslmode=require in the URL;
+    // Neon also asks for channel binding, which pg supports via enableChannelBinding.
+    const connection = { connectionString: url };
+    if (/channel_binding=require/.test(url)) connection.enableChannelBinding = true;
+    if (process.env.PGSSL === "true" && !/sslmode=/.test(url)) connection.ssl = { rejectUnauthorized: false };
     return knexLib({
       client: "pg",
-      connection: needsSsl ? { connectionString: url, ssl: { rejectUnauthorized: false } } : url,
+      connection,
       pool: { min: 0, max: 10 },
     });
   }
